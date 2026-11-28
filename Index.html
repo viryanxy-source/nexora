@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nexora - O Universo de Mundos. Explore crônicas, reinos esquecidos e heróis épicos.">
+    <meta property="og:title" content="Nexora | O Universo de Mundos">
+    <meta property="og:description" content="Explore as crônicas, os reinos esquecidos e os heróis que moldam o destino de múltiplas realidades.">
+    <title>Nexora | O Universo de Mundos</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@0.460.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo-icon" onclick="switchPage('home')">
+            <i data-lucide="globe" size="24"></i>
+        </div>
+        <nav class="nav-icons">
+            <a onclick="switchPage('home')" class="active" aria-label="Início"><i data-lucide="home" size="22"></i></a>
+            <a onclick="switchPage('lore')" aria-label="Lore"><i data-lucide="book-open" size="22"></i></a>
+            <a onclick="switchPage('library')" aria-label="Biblioteca"><i data-lucide="library" size="22"></i></a>
+            <a onclick="switchPage('creator')" aria-label="Criador"><i data-lucide="user" size="22"></i></a>
+            <a onclick="switchPage('about')" aria-label="Sobre"><i data-lucide="info" size="22"></i></a>
+        </nav>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+        <!-- PÁGINA: INÍCIO -->
+        <div id="page-home" class="page-section active">
+            <div class="topbar">
+                <div class="breadcrumbs">
+                    <a class="active">Início</a>
+                </div>
+                <div class="user-avatar">V</div>
+            </div>
+
+            <div class="page-header">
+                <h1 class="page-title">Bem-vindo ao Nexora</h1>
+            </div>
+
+            <div class="big-card-grid">
+                <div class="big-card card-armas animate-in" onclick="switchPage('lore')">
+                    <div class="big-card-icon"><i data-lucide="book-open" size="32"></i></div>
+                    <h3>Explorar a Lore</h3>
+                    <p>Mergulhe no universo, conheça os personagens e descubra os segredos.</p>
+                </div>
+                <div class="big-card card-reinos animate-in" onclick="switchPage('library')">
+                    <div class="big-card-icon"><i data-lucide="library" size="32"></i></div>
+                    <h3>Biblioteca</h3>
+                    <p>Acesse suas leituras, histórico e favoritos.</p>
+                </div>
+                <div class="big-card card-cronologia animate-in" onclick="switchPage('creator')">
+                    <div class="big-card-icon"><i data-lucide="user" size="32"></i></div>
+                    <h3>O Criador</h3>
+                    <p>Conheça a mente por trás deste universo.</p>
+                </div>
+            </div>
+
+            <!-- Estatísticas -->
+            <div id="stats-container" style="margin-top: 40px;"></div>
+            <div id="progress-container"></div>
+
+            <!-- Próximo Lançamento -->
+            <div id="launch-container" style="margin-top: 40px;"></div>
+        </div>
+
+        <!-- PÁGINA: LORE -->
+        <div id="page-lore" class="page-section">
+            <div class="topbar">
+                <div class="breadcrumbs">
+                    <a onclick="switchPage('home')">Início</a>
+                    <span class="separator">/</span>
+                    <a class="active">Explorar a Lore</a>
+                </div>
+                <div class="user-avatar">V</div>
+            </div>
+            <div class="page-header">
+                <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
+                <h1 class="page-title">Explorar a Lore</h1>
+            </div>
+            <div class="big-card-grid">
+                <div class="big-card animate-in" onclick="switchPage('characters')">
+                    <div class="big-card-icon"><i data-lucide="user" size="32"></i></div>
+                    <h3>Personagens</h3>
+                    <p>Conheça os heróis, vilões e divindades.</p>
+                </div>
+                <div class="big-card card-armas animate-in" onclick="openModal('modal-armas')">
+                    <div class="big-card-icon"><i data-lucide="shield" size="32"></i></div>
+                    <h3>Armas e Artefatos</h3>
+                    <p>Itens lendários, magias e relíquias antigas.</p>
+                </div>
+                <div class="big-card card-reinos animate-in" onclick="openModal('modal-reinos')">
+                    <div class="big-card-icon"><i data-lucide="flag" size="32"></i></div>
+                    <h3>Facções e Reinos</h3>
+                    <p>Os grupos que moldam o destino dos mundos.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PÁGINA: PERSONAGENS -->
+        <div id="page-characters" class="page-section">
+            <div class="topbar">
+                <div class="breadcrumbs">
+                    <a onclick="switchPage('home')">Início</a>
+                    <span class="separator">/</span>
+                    <a onclick="switchPage('lore')">A Lore</a>
+                    <span class="separator">/</span>
+                    <a class="active">Personagens</a>
+                </div>
+                <div class="user-avatar">V</div>
+            </div>
+            <div class="page-header">
+                <button class="btn-back" onclick="switchPage('lore')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
+                <h1 class="page-title">Personagens</h1>
+            </div>
+            <div class="character-grid" id="characters-container"></div>
+        </div>
+
+        <!-- PÁGINA: CRIADOR -->
+        <div id="page-creator" class="page-section">
+            <div class="topbar">
+                <div class="breadcrumbs">
+                    <a onclick="switchPage('home')">Início</a>
+                    <span class="separator">/</span>
+                    <a class="active">O Criador</a>
+                </div>
+                <div class="user-avatar">V</div>
+            </div>
+            <div class="page-header">
+                <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
+                <h1 class="page-title">O Criador</h1>
+            </div>
+            <div class="creator-layout">
+                <div class="creator-photo animate-in"></div>
+                <div class="creator-info">
+                    <div class="info-block animate-in">
+                        <h3><i data-lucide="user"></i> Informações</h3>
+                        <p><strong>Nome:</strong> <span id="criador-nome"></span></p>
+                        <p><strong>Idade:</strong> <span id="criador-idade"></span> anos</p>
+                        <p><strong>Função:</strong> <span id="criador-funcao"></span></p>
+                    </div>
+                    <div class="info-block animate-in">
+                        <h3><i data-lucide="book-open"></i> Minha História</h3>
+                        <p style="font-style: italic; color: var(--gold-accent);" id="criador-historia"></p>
+                    </div>
+                    <div class="info-block animate-in">
+                        <h3><i data-lucide="mail"></i> Contato</h3>
+                        <p>Quer conversar sobre o universo, mandar teorias ou fazer uma parceria? Me chama!</p>
+                        <div class="contact-links">
+                            <a href="#" id="link-email" aria-label="E-mail"><i data-lucide="mail" size="18"></i> E-mail</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PÁGINA: BIBLIOTECA -->
+        <div id="page-library" class="page-section">
+            <div class="topbar">
+                <div class="breadcrumbs">
+                    <a onclick="switchPage('home')">Início</a>
+                    <span class="separator">/</span>
+                    <a class="active">Biblioteca</a>
+                </div>
+                <div class="user-avatar">V</div>
+            </div>
+            <div class="page-header">
+                <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
+                <h1 class="page-title">Biblioteca</h1>
+            </div>
+            <div class="library-tabs">
+                <button class="tab-btn active" onclick="switchTab('leitura', this)">📖 Leituras</button>
+                <button class="tab-btn" onclick="switchTab('historico', this)">🕒 Histórico</button>
+                <button class="tab-btn" onclick="switchTab('favoritos', this)">❤️ Favoritos</button>
+            </div>
+            <div id="tab-leitura" class="tab-content active">
+                <div class="empty-state">
+                    <i data-lucide="book-open" size="48" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
+                    <h3>Nenhuma leitura em andamento</h3>
+                    <p>Os livros e contos do universo Nexora ainda estão sendo escritos.</p>
+                </div>
+            </div>
+            <div id="tab-historico" class="tab-content">
+                <div class="empty-state">
+                    <i data-lucide="clock" size="48" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
+                    <h3>Seu histórico está vazio</h3>
+                    <p>Tudo o que você explorar (armas, personagens, etc.) aparecerá aqui.</p>
+                </div>
+            </div>
+            <div id="tab-favoritos" class="tab-content">
+                <div id="favoritos-container">
+                    <div class="empty-state">
+                        <i data-lucide="heart" size="48" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
+                        <h3>Nenhum favorito ainda</h3>
+                        <p>Personagens, armas e artefatos que você marcar com o coração aparecerão aqui.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PÁGINA: SOBRE O PROJETO -->
+        <div id="page-about" class="page-section">
+            <div class="topbar">
+                <div class="breadcrumbs">
+                    <a onclick="switchPage('home')">Início</a>
+                    <span class="separator">/</span>
+                    <a class="active">Sobre o Projeto</a>
+                </div>
+                <div class="user-avatar">V</div>
+            </div>
+            <div class="page-header">
+                <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
+                <h1 class="page-title">Sobre o Projeto</h1>
+            </div>
+            <div class="creator-layout">
+                <div class="creator-info" style="grid-column: 1 / -1;">
+                    <div class="info-block animate-in">
+                        <h3><i data-lucide="code"></i> Como o Site foi Criado</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.8;">O site foi criado e editado pelo autor, que possuí alto conhecimento em linguagens de programação, com auxílio de IA.</p>
+                    </div>
+                    <div class="info-block animate-in">
+                        <h3><i data-lucide="image"></i> Imagens e Ilustrações</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.8;">Imagens pensadas pelo criador, geradas por IA, a partir de prompts detalhados pelo criador.</p>
+                    </div>
+                    <div class="info-block animate-in">
+                        <h3><i data-lucide="pen-tool"></i> Roteiros e Histórias</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.8;">Roteiros de autoria 100% do autor, com uso de IA apenas para refinamento de pronúncia, pontuação e correções ortográficas.</p>
+                    </div>
+                    <div class="info-block animate-in">
+                        <h3><i data-lucide="globe"></i> O Universo Nexora</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.8;">O universo apenas fluiu da mente do autor, que busca criar poderes e personagens pouco convencionais.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- MODAIS -->
+<div class="modal-overlay" id="modal-livros" onclick="closeModal(event, 'modal-livros')">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModalBtn('modal-livros')" aria-label="Fechar"><i data-lucide="x"></i></button>
+        <div class="modal-hero" style="background: linear-gradient(135deg, #1a1510, #0f0a05);"></div>
+        <div class="modal-body">
+            <h2>Livros e Contos</h2>
+            <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-livros-text">As crônicas oficiais do universo Nexora ainda estão sendo escritas. Em breve, novas histórias serão reveladas.</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-cronologia" onclick="closeModal(event, 'modal-cronologia')">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModalBtn('modal-cronologia')" aria-label="Fechar"><i data-lucide="x"></i></button>
+        <div class="modal-hero" style="background: linear-gradient(135deg, #1a1a2e, #0f0f1e);"></div>
+        <div class="modal-body">
+            <h2>Cronologia</h2>
+            <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-cronologia-text">A linha do tempo desde a criação até o caos atual está em desenvolvimento.</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-armas" onclick="closeModal(event, 'modal-armas')">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModalBtn('modal-armas')" aria-label="Fechar"><i data-lucide="x"></i></button>
+        <div class="modal-hero" style="background: linear-gradient(135deg, #2d1810, #1a0f08);"></div>
+        <div class="modal-body">
+            <h2>Armas e Artefatos</h2>
+            <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-armas-text">Itens lendários, magias e relíquias antigas do universo Nexora.</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-reinos" onclick="closeModal(event, 'modal-reinos')">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModalBtn('modal-reinos')" aria-label="Fechar"><i data-lucide="x"></i></button>
+        <div class="modal-hero" style="background: linear-gradient(135deg, #1a2040, #0f1530);"></div>
+        <div class="modal-body">
+            <h2>Facções e Reinos</h2>
+            <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-reinos-text">Os grupos que moldam o destino dos mundos.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Dinâmico de Personagem -->
+<div class="modal-overlay" id="modal-char-dinamico" onclick="closeModal(event, 'modal-char-dinamico')">
+    <div class="modal-content">
+        <div class="modal-char-header" id="modal-char-img">
+            <div class="modal-char-actions">
+                <button class="modal-close action-btn" onclick="closeModalBtn('modal-char-dinamico')" aria-label="Fechar">
+                    <i data-lucide="x" size="20"></i>
+                </button>
+                <button class="action-btn" id="modal-char-fav-btn" onclick="toggleFavModal()" aria-label="Favoritar">
+                    <i data-lucide="heart" size="20"></i>
+                </button>
+            </div>
+        </div>
+        <div class="modal-char-body">
+            <h2 class="modal-char-title" id="modal-char-nome">Nome</h2>
+            <div class="char-swipe-container" id="char-swipe-area">
+                <div class="char-slide">
+                    <h4><i data-lucide="user" size="16" style="color:var(--gold-accent)"></i> Quem é?</h4>
+                    <p id="modal-char-desc">Descrição aqui...</p>
+                </div>
+                <div class="char-slide">
+                    <h4><i data-lucide="zap" size="16" style="color:var(--gold-accent)"></i> Poderes & Habilidades</h4>
+                    <p>Os detalhes dos poderes de <span id="modal-char-nome-poderes">este ser</span> estão sendo revelados. Suas habilidades moldam a realidade ao seu redor.</p>
+                </div>
+            </div>
+            <div class="swipe-indicators">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BANNER DE COOKIES -->
+<div class="cookie-banner" id="cookieBanner">
+    <div class="cookie-content">
+        <div class="cookie-text">
+            <h3><i data-lucide="cookie" size="20"></i> Sua Privacidade Importa</h3>
+            <p>
+                O Nexora utiliza tecnologias de armazenamento para melhorar sua experiência,
+                como salvar seus personagens favoritos e preferências de navegação.
+                Você pode gerenciar suas preferências ou ler nossa
+                <a onclick="switchPage('about')">Política de Privacidade</a>.
+            </p>
+        </div>
+        <div class="cookie-buttons">
+            <button class="cookie-btn cookie-btn-manage" onclick="openCookiePrefs()">
+                <i data-lucide="settings" size="14"></i> Gerenciar
+            </button>
+            <button class="cookie-btn cookie-btn-reject" onclick="rejectCookies()">
+                Negar todos
+            </button>
+            <button class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">
+                Aceitar todos
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE PREFERÊNCIAS DE COOKIES -->
+<div class="cookie-prefs-overlay" id="cookiePrefsOverlay">
+    <div class="cookie-prefs-modal">
+        <div class="cookie-prefs-header">
+            <h2>Preferências de Cookies</h2>
+            <button class="cookie-prefs-close" onclick="closeCookiePrefs()">
+                <i data-lucide="x" size="24"></i>
+            </button>
+        </div>
+        <div class="cookie-prefs-body">
+            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">
+                Escolha quais categorias de cookies você deseja permitir. Os cookies essenciais não podem ser desativados.
+            </p>
+            <div class="cookie-category">
+                <div class="cookie-category-header">
+                    <h4><i data-lucide="shield" size="16" style="color: var(--gold-accent)"></i> Essenciais</h4>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <p>Necessários para o funcionamento básico do site, como salvar seus favoritos e preferências de navegação.</p>
+            </div>
+            <div class="cookie-category">
+                <div class="cookie-category-header">
+                    <h4><i data-lucide="sliders" size="16" style="color: var(--gold-accent)"></i> Funcionais</h4>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="cookie-functional" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <p>Permitem personalizar sua experiência, como lembrar suas escolhas de tema e idioma.</p>
+            </div>
+            <div class="cookie-category">
+                <div class="cookie-category-header">
+                    <h4><i data-lucide="bar-chart-2" size="16" style="color: var(--gold-accent)"></i> Analíticos</h4>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="cookie-analytics">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <p>Ajudam a entender como você usa o site, para que possamos melhorar a experiência (atualmente desativado).</p>
+            </div>
+            <div class="cookie-category">
+                <div class="cookie-category-header">
+                    <h4><i data-lucide="megaphone" size="16" style="color: var(--gold-accent)"></i> Marketing</h4>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="cookie-marketing">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <p>Usados para exibir conteúdo relevante e ofertas personalizadas (atualmente desativado).</p>
+            </div>
+        </div>
+        <div class="cookie-prefs-footer">
+            <button class="cookie-btn cookie-btn-reject" onclick="rejectCookies(); closeCookiePrefs();">
+                Negar todos
+            </button>
+            <button class="cookie-btn cookie-btn-accept" onclick="saveCookiePrefs()">
+                Salvar preferências
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TELA DE ABERTURA (ANTIGA - será substituída pela v2) -->
+<div id="splash-screen">
+    <div class="splash-logo">
+        <i data-lucide="globe" size="64"></i>
+    </div>
+    <h1 class="splash-title">NEXORA</h1>
+    <p class="splash-subtitle">O conhecimento que precede a aurora</p>
+    <button class="btn-start" type="button" onclick="entrarNoUniverso()">ENTRAR</button>
+</div>
+
+<footer class="fixed-footer">
+    <p>© 2026 <strong>Nexora</strong>. Todos os direitos reservados. | <a onclick="switchPage('about')" style="color: var(--gold-accent); cursor: pointer; text-decoration: underline;">Política de Privacidade</a></p>
+</footer>
+
+<!-- Scripts -->
+<script src="dados.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>
