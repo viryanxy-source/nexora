@@ -1,1 +1,391 @@
+// ==========================================
+// LÓGICA DO SITE
+// ==========================================
 
+// Função para carregar os dados na tela
+function carregarDados() {
+    if (typeof DADOS === 'undefined') {
+        console.error("Arquivo dados.js não encontrado ou com erro!");
+        return;
+    }
+
+    // 1. Preencher Estatísticas
+    const statsContainer = document.getElementById('stats-container');
+    if (statsContainer && DADOS.estatisticas) {
+        statsContainer.innerHTML = `
+            <div class="stat-item"><h4>${DADOS.estatisticas.mundos}</h4><span>Mundos</span></div>
+            <div class="stat-item"><h4>${DADOS.estatisticas.personagens}</h4><span>Personagens</span></div>
+            <div class="stat-item"><h4>${DADOS.estatisticas.livros}</h4><span>Livros</span></div>
+            <div class="stat-item"><h4>∞</h4><span>Possibilidades</span></div>
+        `;
+    }
+
+    // 2. Preencher Barra de Progresso
+    const progressContainer = document.getElementById('progress-container');
+    if (progressContainer && DADOS.estatisticas) {
+        progressContainer.innerHTML = `
+            <div class="progress-label">
+                <span>Progresso do Universo</span>
+                <span>${DADOS.estatisticas.progresso}%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: ${DADOS.estatisticas.progresso}%;"></div>
+            </div>
+        `;
+    }
+
+    // 3. Preencher Próximo Lançamento
+    const launchContainer = document.getElementById('launch-container');
+    if (launchContainer && DADOS.proximoLancamento) {
+        launchContainer.innerHTML = `
+            <i data-lucide="clock" size="32" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
+            <h3>Próximo Lançamento</h3>
+            <p style="margin-top: 10px;">${DADOS.proximoLancamento.titulo}<br>${DADOS.proximoLancamento.descricao}</p>
+        `;
+    }
+
+    // 4. Preencher Dados do Criador
+    if (DADOS.criador) {
+        const elNome = document.getElementById('criador-nome');
+        if (elNome) elNome.textContent = DADOS.criador.nome;
+        const elIdade = document.getElementById('criador-idade');
+        if (elIdade) elIdade.textContent = DADOS.criador.idade;
+        const elFuncao = document.getElementById('criador-funcao');
+        if (elFuncao) elFuncao.textContent = DADOS.criador.funcao;
+        const elHistoria = document.getElementById('criador-historia');
+        if (elHistoria) elHistoria.textContent = `"${DADOS.criador.historia}"`;
+    }
+
+    // 5. Renderizar Personagens (Dinâmico)
+    const charContainer = document.getElementById('characters-container');
+    if (charContainer && DADOS.personagens) {
+        charContainer.innerHTML = ''; // Limpa container
+        DADOS.personagens.forEach((char, index) => {
+            const card = document.createElement('div');
+            card.className = 'char-card animate-in';
+            card.style.animationDelay = `${index * 0.1}s`; // Animação em cascata
+            card.onclick = () => abrirModalPersonagem(char);
+            card.innerHTML = `
+                <div class="char-img" style="background-image: url('${char.imagem}');"></div>
+                <h3>${char.nome}</h3>
+                <p style="color: var(--text-secondary); padding: 0 15px; font-size: 0.9rem;">${char.descricao}</p>
+            `;
+            charContainer.appendChild(card);
+        });
+    }
+
+    // 6. Proteger e-mail contra spam
+    const linkEmail = document.getElementById('link-email');
+    if (linkEmail) {
+        const user = "nakmuayw";
+        const domain = "gmail.com";
+        linkEmail.href = `mailto:${user}@${domain}`;
+        linkEmail.innerHTML = `<i data-lucide="mail" size="18"></i> ${user}@${domain}`;
+    }
+
+    // Re-inicializar ícones após injetar HTML
+    if (window.lucide) lucide.createIcons();
+}
+
+// Função para abrir o novo modal de personagem (Estilo Pôster)
+function abrirModalPersonagem(char) {
+    // 1. Preenche a Imagem de fundo
+    document.getElementById('modal-char-img').style.backgroundImage = `url('${char.imagem}')`;
+    
+    // 2. Preenche os Textos
+    document.getElementById('modal-char-nome').textContent = char.nome;
+    document.getElementById('modal-char-nome-poderes').textContent = char.nome;
+    document.getElementById('modal-char-desc').textContent = char.descricao;
+
+    // 3. Verifica se já está nos favoritos para pintar o coração
+    const favBtn = document.getElementById('modal-char-fav-btn');
+    const id = char.nome.toLowerCase().replace(/\s+/g, '-');
+    let favoritos = JSON.parse(localStorage.getItem('nexora_favoritos') || '[]');
+    const isFav = favoritos.some(f => f.id === id);
+
+    if (isFav) {
+        favBtn.classList.add('active');
+        favBtn.innerHTML = '<i data-lucide="heart" size="20" style="fill: #000;"></i>';
+    } else {
+        favBtn.classList.remove('active');
+        favBtn.innerHTML = '<i data-lucide="heart" size="20"></i>';
+    }
+
+    // 4. Guarda os dados no botão (para a função de favoritar saber quem é)
+    favBtn.dataset.currentId = id;
+    favBtn.dataset.currentNome = char.nome;
+    favBtn.dataset.currentDesc = char.descricao;
+    favBtn.dataset.currentImg = char.imagem;
+
+    // 5. Abre o modal
+    openModal('modal-char-dinamico');
+
+    // 6. Atualiza os ícones
+    if (window.lucide) lucide.createIcons();
+}
+
+// Função para favoritar direto do novo modal
+function toggleFavModal() {
+    const btn = document.getElementById('modal-char-fav-btn');
+    const id = btn.dataset.currentId;
+    const nome = btn.dataset.currentNome;
+    const desc = btn.dataset.currentDesc;
+    const img = btn.dataset.currentImg;
+
+    let favoritos = JSON.parse(localStorage.getItem('nexora_favoritos') || '[]');
+    const index = favoritos.findIndex(f => f.id === id);
+
+    if (index > -1) {
+        // Se já existe, remove
+        favoritos.splice(index, 1);
+        btn.classList.remove('active');
+        btn.innerHTML = '<i data-lucide="heart" size="20"></i>';
+    } else {
+        // Se não existe, adiciona
+        favoritos.push({ id, nome, descricao: desc, imagem: img });
+        btn.classList.add('active');
+        btn.innerHTML = '<i data-lucide="heart" size="20" style="fill: #000;"></i>';
+    }
+
+    localStorage.setItem('nexora_favoritos', JSON.stringify(favoritos));
+    renderizarFavoritos(); // Atualiza a aba da biblioteca
+    if (window.lucide) lucide.createIcons();
+}
+
+// ==========================================
+// FUNÇÕES DE NAVEGAÇÃO E UI
+// ==========================================
+
+function switchPage(pageId) {
+    // Esconde todas as seções
+    document.querySelectorAll('.page-section').forEach(section => {
+        section.classList.remove('active');
+    });
+
+    // Mostra a seção alvo
+    const targetPage = document.getElementById(`page-${pageId}`);
+    if (targetPage) {
+        targetPage.classList.add('active');
+        // Re-trigger animations
+        const animElements = targetPage.querySelectorAll('.animate-in');
+        animElements.forEach((el, i) => {
+            el.style.animation = 'none';
+            el.offsetHeight; // Trigger reflow
+            el.style.animation = `fadeInUp 0.8s ease ${i * 0.1}s forwards`;
+        });
+    }
+
+    // Atualiza sidebar ativa
+    document.querySelectorAll('.nav-icons a').forEach(link => {
+        link.classList.remove('active');
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.lucide) lucide.createIcons();
+}
+
+function toggleMenu() {
+    const menu = document.getElementById('mobileMenu');
+    menu.classList.toggle('active');
+}
+
+// Função para trocar as abas da Biblioteca
+function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    if (btn) {
+        btn.classList.add('active');
+    }
+}
+
+function toggleInspiration() {
+    const content = document.getElementById('inspirationContent');
+    const btnText = document.getElementById('readMoreText');
+    content.classList.toggle('expanded');
+    if (content.classList.contains('expanded')) {
+        btnText.textContent = 'Ler menos';
+    } else {
+        btnText.textContent = 'Ler mais';
+    }
+}
+
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeModal(event, modalId) {
+    if (event.target === event.currentTarget) {
+        const modal = document.getElementById(modalId);
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+}
+
+function closeModalBtn(modalId) {
+    const modal = document.getElementById(modalId);
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+function renderizarFavoritos() {
+    const container = document.getElementById('favoritos-container');
+    if (!container) return;
+    const favoritos = JSON.parse(localStorage.getItem('nexora_favoritos') || '[]');
+    if (favoritos.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i data-lucide="heart" size="48" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
+                <h3>Nenhum favorito ainda</h3>
+                <p>Personagens, armas e artefatos que você marcar com o coração aparecerão aqui.</p>
+            </div>
+        `;
+    } else {
+        container.innerHTML = favoritos.map(fav => `
+            <div class="fav-item">
+                <div class="fav-img" style="background-image: url('${fav.imagem}');"></div>
+                <div class="fav-info">
+                    <h4>${fav.nome}</h4>
+                    <span style="color: var(--text-secondary); font-size: 0.85rem;">${fav.descricao.substring(0, 60)}...</span>
+                </div>
+                <button class="btn-remove-fav" onclick="removerFavorito('${fav.id}')" aria-label="Remover">
+                    <i data-lucide="x" size="16"></i>
+                </button>
+            </div>
+        `).join('');
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function removerFavorito(id) {
+    let favoritos = JSON.parse(localStorage.getItem('nexora_favoritos') || '[]');
+    favoritos = favoritos.filter(f => f.id !== id);
+    localStorage.setItem('nexora_favoritos', JSON.stringify(favoritos));
+    renderizarFavoritos();
+}
+
+// Fechar menu ao clicar fora
+document.addEventListener('click', function(event) {
+    const menu = document.getElementById('mobileMenu');
+    const mobileLogo = document.querySelector('.mobile-logo');
+    if (menu && menu.classList.contains('active') && !menu.contains(event.target) && mobileLogo && !mobileLogo.contains(event.target)) {
+        menu.classList.remove('active');
+    }
+});
+
+// ==========================================
+// SISTEMA DE COOKIES (Profissional)
+// ==========================================
+
+function initCookieBanner() {
+    const cookieChoice = localStorage.getItem('nexora_cookie_consent');
+    if (!cookieChoice) {
+        setTimeout(() => {
+            document.getElementById('cookieBanner').classList.add('active');
+            if (window.lucide) lucide.createIcons();
+        }, 1000);
+    }
+}
+
+function acceptCookies() {
+    const prefs = {
+        essential: true,
+        functional: true,
+        analytics: true,
+        marketing: true,
+        timestamp: new Date().toISOString()
+    };
+    localStorage.setItem('nexora_cookie_consent', JSON.stringify(prefs));
+    document.getElementById('cookieBanner').classList.remove('active');
+    console.log('✅ Todos os cookies aceitos');
+}
+
+function rejectCookies() {
+    const prefs = {
+        essential: true,
+        functional: false,
+        analytics: false,
+        marketing: false,
+        timestamp: new Date().toISOString()
+    };
+    localStorage.setItem('nexora_cookie_consent', JSON.stringify(prefs));
+    document.getElementById('cookieBanner').classList.remove('active');
+    console.log('❌ Cookies não essenciais negados');
+}
+
+function openCookiePrefs() {
+    const saved = localStorage.getItem('nexora_cookie_consent');
+    if (saved) {
+        const prefs = JSON.parse(saved);
+        document.getElementById('cookie-functional').checked = prefs.functional || false;
+        document.getElementById('cookie-analytics').checked = prefs.analytics || false;
+        document.getElementById('cookie-marketing').checked = prefs.marketing || false;
+    }
+    document.getElementById('cookiePrefsOverlay').classList.add('active');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeCookiePrefs() {
+    document.getElementById('cookiePrefsOverlay').classList.remove('active');
+}
+
+function saveCookiePrefs() {
+    const prefs = {
+        essential: true,
+        functional: document.getElementById('cookie-functional').checked,
+        analytics: document.getElementById('cookie-analytics').checked,
+        marketing: document.getElementById('cookie-marketing').checked,
+        timestamp: new Date().toISOString()
+    };
+    localStorage.setItem('nexora_cookie_consent', JSON.stringify(prefs));
+    document.getElementById('cookieBanner').classList.remove('active');
+    closeCookiePrefs();
+    console.log('⚙️ Preferências salvas:', prefs);
+}
+
+// Fechar modal com ESC
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+            modal.classList.remove('active');
+        });
+        document.body.style.overflow = '';
+    }
+});
+
+// Inicializar site
+window.addEventListener('DOMContentLoaded', () => {
+    carregarDados();
+    initCookieBanner();
+    if (window.lucide) lucide.createIcons();
+});
+
+// Lógica da Tela de Abertura (ANTIGA - será substituída pela v2)
+function entrarNoUniverso() {
+    const splash = document.getElementById('splash-screen');
+    splash.classList.add('hidden');
+}
+
+// --- CONFIGURAÇÃO DAS ESTRELAS DE FUNDO ---
+if (window.particlesJS) {
+    particlesJS("particles-js", {
+        "particles": {
+            "number": {"value": 50, "density": {"enable": true, "value_area": 800}},
+            "color": {"value": "#d4af37"},
+            "shape": {"type": "circle"},
+            "opacity": {"value": 0.4, "random": true, "anim": {"enable": true, "speed": 0.5, "opacity_min": 0.1, "sync": false}},
+            "size": {"value": 2, "random": true, "anim": {"enable": true, "speed": 2, "size_min": 0.1, "sync": false}},
+            "line_linked": {"enable": false},
+            "move": {"enable": true, "speed": 0.6, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false}
+        },
+        "interactivity": {
+            "detect_on": "canvas",
+            "events": {"onhover": {"enable": true, "mode": "bubble"}, "onclick": {"enable": false}},
+            "modes": {"bubble": {"distance": 200, "size": 3, "duration": 2, "opacity": 0.8, "size_min": 0.1}}
+        },
+        "retina_detect": true
+    });
+}
