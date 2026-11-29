@@ -72,6 +72,17 @@ No projeto, abra **SQL Editor → New query**, cole o conteúdo inteiro de `supa
 Ele cria duas tabelas: `favoritos` (com as políticas de segurança/RLS que garantem que cada leitor
 só veja os favoritos dele) e `perfis` (o **nome de exibição** escolhido por cada leitor).
 
+> **Rodou uma versão antiga do script?** O `GRANT` das tabelas fica no fim do arquivo — sem ele o
+> site avisa `permission denied for table favoritos`. Se for o caso, rode só este bloco:
+>
+> ```sql
+> grant usage on schema public to anon, authenticated, service_role;
+> grant select, insert, update, delete on table public.favoritos to anon, authenticated, service_role;
+> grant select, insert, update, delete on table public.perfis to anon, authenticated, service_role;
+> ```
+>
+> Se mesmo assim o erro persistir, vá em **Project Settings → API → Reload schema**.
+
 ### Passo 3 — copiar as chaves
 
 Em **Project Settings → Data API** (ou **API**), copie:

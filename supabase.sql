@@ -6,6 +6,13 @@
 -- ============================================================
 
 -- ------------------------------------------------------------
+-- 0. Permissões das tabelas
+--    O SQL Editor não aplica os grants padrão do painel:
+--    sem estas linhas o site recebe "permission denied for table".
+-- ------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+
+-- ------------------------------------------------------------
 -- 1. Tabela de favoritos
 -- ------------------------------------------------------------
 create table if not exists public.favoritos (
@@ -81,4 +88,12 @@ create policy "perfis: atualizar o proprio"
     on public.perfis for update
     using (auth.uid() = id)
     with check (auth.uid() = id);
+
+-- ------------------------------------------------------------
+-- 4. Permissões das tabelas (o GRANT fica no fim para existir
+--    logo depois de cada create table)
+-- ------------------------------------------------------------
+grant select, insert, update, delete on table public.favoritos to anon, authenticated, service_role;
+grant select, insert, update, delete on table public.perfis to anon, authenticated, service_role;
+
 
