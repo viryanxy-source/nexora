@@ -13,6 +13,7 @@ const Auth = (() => {
     let user = null;
     let ready = false;
     let carregando = null;   // promise do carregamento do supabase-js
+    let perfil = null;        // linha do leitor na tabela "perfis"
     const callbacks = [];
 
     /* ---------- configuração ---------- */
@@ -70,6 +71,7 @@ const Auth = (() => {
             session = data.session;
             user = data.session ? data.session.user : null;
             ready = true;
+            if (user) carregarPerfil();
             notificar();
         }).catch(err => console.warn('[Nexora] sessão:', err));
 
@@ -79,8 +81,12 @@ const Auth = (() => {
             session = newSession;
             user = newSession ? newSession.user : null;
             ready = true;
-            if (entrou) migrarFavoritosLocais();
-            if (saiu) Favoritos.list();
+            if (entrou) {
+                migrarFavoritosLocais();
+                // fora do callback: evita travar o cliente do Supabase
+                setTimeout(carregarPerfil, 0);
+            }
+            if (saiu) { Favoritos.list(); perfil = null; }
             notificar();
         });
     }
@@ -114,7 +120,8 @@ const Auth = (() => {
 
     function nomeExibido() {
         if (!user) return 'Visitante';
-        return user.user_metadata?.nome || user.user_metadata?.name || (user.email || '').split('@')[0] || 'Visitante';
+        if (perfil && perfil.nome) return perfil.nome;
+        return nomePadrao();
     }
 
     function inicial() {
@@ -130,9 +137,12 @@ const Auth = (() => {
         return data.user;
     }
 
-    async function cadastrar(email, senha) {
+    async function cadastrar(email, senha, nome) {
         await esperarCliente();
-        const { data, error } = await client.auth.signUp({ email, password: senha });
+        const opcoes = {};
+        const limpo = (nome || '').trim().slice(0, 60);
+        if (limpo) opcoes.data = { nome: limpo };
+        const { data, error } = await client.auth.signUp({ email, password: senha, options: opcoes });
         if (error) throw traduzirErro(error);
         return data.user;
     }
@@ -153,6 +163,68 @@ const Auth = (() => {
         if (/fetch|network/i.test(msg)) return new Error('Sem conexão com o servidor.');
         return new Error(msg);
     }
+
+    /* ---------- perfil (nome de exibição) ---------- */
+
+    /* Nome padrão quando o leitor ainda não escolheu um. */
+    function nomePadrao() {
+        return user?.user_metadata?.nome || user?.user_metadata?.name || (user?.email || '').split('@')[0] || 'Visitante';
+    }
+
+    /* Carrega o perfil do leitor logado — cria na primeira visita. */
+    async function carregarPerfil() {
+        if (!client || !user) { perfil = null; return null; }
+
+        const { data, error } = await client
+            .from('perfis')
+            .select('id, nome')
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (error) {
+            console.warn('[Nexora] perfil:', error.message);
+            return null;
+        }
+
+        if (data) {
+            perfil = data;
+        } else {
+            perfil = await salvarNome(nomePadrao(), true);
+        }
+        notificar();
+        return perfil;
+    }
+
+    /* Grava o nome de exibição escolhido pelo leitor. */
+    async function salvarNome(nome, silencioso) {
+        if (!client || !user) return null;
+        const limpo = (nome || '').trim().slice(0, 60);
+
+        const { data, error } = await client
+            .from('perfis')
+            .upsert({ id: user.id, nome: limpo }, { onConflict: 'id' })
+            .select('id, nome')
+            .single();
+
+        if (error) {
+            console.warn('[Nexora] salvar nome:', error.message);
+            return null;
+        }
+        perfil = data;
+
+        /* espelha no metadata da conta: o nome viaja junto na sessão */
+        try {
+            await client.auth.updateUser({ data: { nome: limpo } });
+        } catch (e) { /* só enfeite — o nome já está salvo na tabela */ }
+
+        if (!silencioso) notificar();
+        return perfil;
+    }
+
+    const Perfil = {
+        carregar: carregarPerfil,
+        salvar: salvarNome
+    };
 
     /* ---------- favoritos ---------- */
 
@@ -248,7 +320,7 @@ const Auth = (() => {
         }
     };
 
-    return { init, isConfigured, isLogged, currentUser, nomeExibido, inicial, entrar, cadastrar, sair, onChange, Favoritos };
+    return { init, isConfigured, isLogged, currentUser, nomeExibido, inicial, entrar, cadastrar, sair, onChange, Perfil, Favoritos };
 })();
 
 /* ============================================
@@ -297,6 +369,9 @@ const ContaUI = (() => {
             if (sub) sub.textContent = modo === 'signup'
                 ? 'Salve seus favoritos na nuvem e leve para qualquer dispositivo.'
                 : 'Entre para sincronizar seus favoritos entre os dispositivos.';
+            // o nome de exibição só faz sentido no cadastro
+            const campoNome = el('cadastro-nome-field');
+            if (campoNome) campoNome.hidden = modo !== 'signup';
             mensagem('');
         }
 
@@ -307,6 +382,9 @@ const ContaUI = (() => {
             if (el('auth-user-email')) el('auth-user-email').textContent = email;
             if (el('auth-avatar')) el('auth-avatar').textContent = Auth.inicial();
             if (el('auth-logout')) el('auth-logout').textContent = 'Sair da conta';
+            // o campo de nome de exibição mostra o nome atual
+            const campo = el('perfil-nome');
+            if (campo && document.activeElement !== campo) campo.value = nome;
         }
 
         /* Deixa a tela no estado certo: visitante ou leitor logado. */
@@ -351,7 +429,8 @@ const ContaUI = (() => {
 
             try {
                 if (modo === 'signup') {
-                    const novo = await Auth.cadastrar(email, senha);
+                    const campo = el('cadastro-nome');
+                    const novo = await Auth.cadastrar(email, senha, campo ? (campo.value || '') : '');
                     if (novo && novo.email && !novo.confirmed_at && novo.identities) {
                         mensagem('Conta criada! Confirme seu e-mail e depois entre.', 'ok');
                     } else {
@@ -381,6 +460,27 @@ const ContaUI = (() => {
             }
         }
 
+        /* Salva o nome de exibição escolhido pelo leitor. */
+        async function salvarPerfil(evento) {
+            evento.preventDefault();
+            const campo = el('perfil-nome');
+            const box = el('perfil-message');
+            const avisar = (texto, tipo) => {
+                if (!box) return;
+                box.textContent = texto;
+                box.className = 'auth-message' + (texto ? ' visivel ' + (tipo || 'erro') : '');
+            };
+            const nome = (campo.value || '').trim();
+            if (!nome) { avisar('Escreva um nome de exibição.', 'erro'); return; }
+            const ok = await Auth.Perfil.salvar(nome);
+            if (ok) {
+                avisar('Nome salvo! Agora é assim que você aparece.', 'ok');
+                atualizarUsuario();
+            } else {
+                avisar('Não foi possível salvar o nome.', 'erro');
+            }
+        }
+
         function init() {
             const bloco = root();
             if (bloco) {
@@ -392,6 +492,8 @@ const ContaUI = (() => {
             if (form) form.addEventListener('submit', enviar);
             const logout = el('auth-logout');
             if (logout) logout.addEventListener('click', sair);
+            const formPerfil = el('perfil-form');
+            if (formPerfil) formPerfil.addEventListener('submit', salvarPerfil);
             atualizarEstado();
         }
 

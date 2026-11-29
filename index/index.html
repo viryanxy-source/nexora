@@ -323,6 +323,10 @@
                             <span>Senha</span>
                             <input type="password" id="conta-auth-password" placeholder="mínimo de 6 caracteres" minlength="6" autocomplete="current-password" required>
                         </label>
+                        <label class="auth-field" id="conta-cadastro-nome-field" hidden>
+                            <span>Nome de exibição (opcional)</span>
+                            <input type="text" id="conta-cadastro-nome" placeholder="Como quer ser chamado" maxlength="60" autocomplete="nickname">
+                        </label>
                         <div class="auth-message" id="conta-auth-message" role="status" aria-live="polite"></div>
                         <button type="submit" class="btn-primary auth-submit" id="conta-auth-submit">Entrar</button>
                     </form>
@@ -341,6 +345,17 @@
                         </div>
                     </div>
                     <p class="auth-subtitle">Seus favoritos agora são salvos na nuvem e aparecem em qualquer dispositivo em que você entrar.</p>
+
+                    <!-- Nome de exibição do leitor -->
+                    <form id="conta-perfil-form" class="auth-form" novalidate>
+                        <label class="auth-field">
+                            <span>Nome de exibição</span>
+                            <input type="text" id="conta-perfil-nome" placeholder="Como quer ser chamado" maxlength="60" autocomplete="nickname">
+                        </label>
+                        <div class="auth-message" id="conta-perfil-message" role="status" aria-live="polite"></div>
+                        <button type="submit" class="btn-primary auth-submit" id="conta-perfil-submit">Salvar nome</button>
+                    </form>
+
                     <button type="button" class="auth-logout" id="conta-auth-logout">Sair da conta</button>
                 </div>
 
@@ -547,6 +562,10 @@
                 <label class="auth-field">
                     <span>Senha</span>
                     <input type="password" id="auth-password" placeholder="mínimo de 6 caracteres" minlength="6" autocomplete="current-password" required>
+                </label>
+                <label class="auth-field" id="cadastro-nome-field" hidden>
+                    <span>Nome de exibição (opcional)</span>
+                    <input type="text" id="cadastro-nome" placeholder="Como quer ser chamado" maxlength="60" autocomplete="nickname">
                 </label>
                 <div class="auth-message" id="auth-message" role="status" aria-live="polite"></div>
                 <button type="submit" class="btn-primary auth-submit" id="auth-submit">Entrar</button>

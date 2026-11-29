@@ -12,7 +12,7 @@ js/script.js      → Lógica do site (navegação, modais, favoritos, cookies, 
 js/auth.js        → Área de conta (login/cadastro) e favoritos na nuvem
 js/config.js      → Chaves do Supabase (você preenche aqui)
 js/splash.js      → Tela de abertura cinematográfica
-supabase.sql      → Estrutura do banco (tabela de favoritos + segurança)
+supabase.sql      → Estrutura do banco (tabelas de favoritos e perfis + segurança)
 *.jpg / *.png     → Imagens (ficam na raiz do repositório)
 ```
 
@@ -34,7 +34,7 @@ A navegação (barra lateral no desktop, menu no mobile) tem estas abas:
 | A Lore | `#page-lore` | Personagens, Armas, Facções |
 | O Criador | `#page-creator` | Dados do autor |
 | Biblioteca | `#page-library` | Leituras, Histórico e Favoritos |
-| **Minha Conta** | `#page-conta` | Login, cadastro e os favoritos do leitor |
+| **Minha Conta** | `#page-conta` | Login, cadastro, nome de exibição e os favoritos do leitor |
 | Sobre | `#page-about` | Informações do projeto |
 
 ## Hero com swipe
@@ -69,8 +69,8 @@ aparecem em qualquer dispositivo em que você entrar.
 ### Passo 2 — criar a tabela
 
 No projeto, abra **SQL Editor → New query**, cole o conteúdo inteiro de `supabase.sql` e clique em **Run**.
-Ele cria a tabela `favoritos` e as políticas de segurança (RLS) que garantem que cada leitor
-só veja os favoritos dele.
+Ele cria duas tabelas: `favoritos` (com as políticas de segurança/RLS que garantem que cada leitor
+só veja os favoritos dele) e `perfis` (o **nome de exibição** escolhido por cada leitor).
 
 ### Passo 3 — copiar as chaves
 
@@ -104,6 +104,13 @@ Por padrão o Supabase pede confirmação de e-mail no cadastro. Se você quiser
 libere o acesso na hora:
 
 **Authentication → Sign In / Providers → Email** → desmarque **"Confirm email"**.
+
+### Nome de exibição
+
+Cada leitor escolhe como quer ser chamado. O nome fica salvo na tabela `perfis` e aparece no avatar,
+no botão do topo e na aba **Minha Conta** — dá para trocar quando quiser em
+*Minha Conta → Nome de exibição*. No cadastro o campo é opcional: se ficar vazio, o site usa o
+começo do e-mail (`nakmuayw@gmail.com` → "nakmuayw").
 
 ### Sobre segurança
 

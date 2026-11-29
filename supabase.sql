@@ -51,16 +51,34 @@ create policy "favoritos: apagar os proprios"
     using (auth.uid() = user_id);
 
 -- ============================================================
--- 3. OPCIONAL: tabela de perfil (nome de exibição do leitor)
---    Só é preciso se você quiser guardar um nome além do e-mail.
+-- 3. Perfil do leitor (nome de exibição)
+--    O nome que cada leitor escolhe para aparecer no site.
 -- ============================================================
--- create table if not exists public.perfis (
---     id         uuid primary key references auth.users(id) on delete cascade,
---     nome       text,
---     criado_em  timestamptz not null default now()
--- );
--- alter table public.perfis enable row level security;
--- drop policy if exists "perfis: ler o proprio" on public.perfis;
--- drop policy if exists "perfis: alterar o proprio" on public.perfis;
--- create policy "perfis: ler o proprio" on public.perfis for select using (auth.uid() = id);
--- create policy "perfis: alterar o proprio" on public.perfis for update using (auth.uid() = id) with check (auth.uid() = id);
+create table if not exists public.perfis (
+    id            uuid primary key references auth.users(id) on delete cascade,
+    nome          text not null default '',
+    criado_em     timestamptz not null default now(),
+    atualizado_em timestamptz not null default now()
+);
+
+comment on table public.perfis is 'Nome de exibição escolhido por cada leitor do Nexora.';
+
+alter table public.perfis enable row level security;
+
+drop policy if exists "perfis: ler o proprio" on public.perfis;
+drop policy if exists "perfis: inserir o proprio" on public.perfis;
+drop policy if exists "perfis: atualizar o proprio" on public.perfis;
+
+create policy "perfis: ler o proprio"
+    on public.perfis for select
+    using (auth.uid() = id);
+
+create policy "perfis: inserir o proprio"
+    on public.perfis for insert
+    with check (auth.uid() = id);
+
+create policy "perfis: atualizar o proprio"
+    on public.perfis for update
+    using (auth.uid() = id)
+    with check (auth.uid() = id);
+
