@@ -122,10 +122,15 @@ Isso importa para o e-mail de confirmação: sem isso o link leva o leitor para 
 
 ### Passo 6 — (opcional) confirmar e-mail
 
-Por padrão o Supabase pede confirmação de e-mail no cadastro. Se você quiser que o cadastro
-libere o acesso na hora:
+Por padrão o Supabase pede confirmação de e-mail no cadastro. **No plano grátis isso trava o
+site**: o SMTP nativo do Supabase manda pouquíssimos e-mails por hora, e o próprio cadastro passa a
+responder *"email rate limit exceeded"*. Para o cadastro funcionar de imediato:
 
 **Authentication → Sign In / Providers → Email** → desmarque **"Confirm email"**.
+
+Aí o cadastro libera a sessão na hora e nenhum e-mail é enviado. Se um dia você quiser voltar a
+exigir confirmação, o caminho é configurar um **SMTP próprio** (o **Site URL** precisa apontar
+para o site, como no Passo 5).
 
 ### Nome de exibição
 
