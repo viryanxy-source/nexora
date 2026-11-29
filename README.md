@@ -98,7 +98,18 @@ Se preferir, é só **me mandar aqui no chat a Project URL e a anon public key**
 `js/config.js` e já publico. A partir daí as próximas edições continuam funcionando direto no
 mesmo lugar — as chaves já ficam no repositório, e nenhum outro passo é necessário.
 
-### Passo 5 — (opcional) confirmar e-mail
+### Passo 5 — apontar o Supabase para o site
+
+Em **Authentication → URL Configuration**:
+
+- **Site URL:** `https://viryanxy-source.github.io/nexora/`
+- **Redirect URLs:** acrescente a mesma URL e, se um dia houver domínio próprio,
+  `https://seudominio.com.br/`
+
+Isso importa para o e-mail de confirmação: sem isso o link leva o leitor para um
+`localhost` e ele não consegue voltar ao site.
+
+### Passo 6 — (opcional) confirmar e-mail
 
 Por padrão o Supabase pede confirmação de e-mail no cadastro. Se você quiser que o cadastro
 libere o acesso na hora:
