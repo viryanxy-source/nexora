@@ -103,17 +103,7 @@ function abrirModalPersonagem(char) {
     // 3. Verifica se já está nos favoritos para pintar o coração
     const favBtn = document.getElementById('modal-char-fav-btn');
     const id = char.nome.toLowerCase().replace(/\s+/g, '-');
-    let favoritos = JSON.parse(localStorage.getItem('nexora_favoritos') || '[]');
-    const isFav = favoritos.some(f => f.id === id);
-    
-    if (isFav) {
-        favBtn.classList.add('active');
-        favBtn.innerHTML = '<i data-lucide="heart" size="20" style="fill: #000;"></i>';
-    } else {
-        favBtn.classList.remove('active');
-        favBtn.innerHTML = '<i data-lucide="heart" size="20"></i>';
-    }
-    
+
     // 4. Guarda os dados no botão (para a função de favoritar saber quem é)
     favBtn.dataset.currentId = id;
     favBtn.dataset.currentNome = char.nome;
@@ -122,37 +112,45 @@ function abrirModalPersonagem(char) {
 
     // 5. Abre o modal
     openModal('modal-char-dinamico');
-    
+
     // 6. Atualiza os ícones
     if (window.lucide) lucide.createIcons();
+
+    // 7. Estado do favorito (vem do Supabase quando logado, do localStorage caso contrário)
+    Auth.Favoritos.tem(id).then(isFav => {
+        if (isFav) {
+            favBtn.classList.add('active');
+            favBtn.innerHTML = '<i data-lucide="heart" size="20" style="fill: #000;"></i>';
+        } else {
+            favBtn.classList.remove('active');
+            favBtn.innerHTML = '<i data-lucide="heart" size="20"></i>';
+        }
+        if (window.lucide) lucide.createIcons();
+    });
 }
 
 // Função para favoritar direto do novo modal
-function toggleFavModal() {
+async function toggleFavModal() {
     const btn = document.getElementById('modal-char-fav-btn');
     const id = btn.dataset.currentId;
     const nome = btn.dataset.currentNome;
     const desc = btn.dataset.currentDesc;
     const img = btn.dataset.currentImg;
 
-    let favoritos = JSON.parse(localStorage.getItem('nexora_favoritos') || '[]');
-    const index = favoritos.findIndex(f => f.id === id);
+    const jaEhFavorito = await Auth.Favoritos.tem(id);
 
-    if (index > -1) {
-        // Se já existe, remove
-        favoritos.splice(index, 1);
+    if (jaEhFavorito) {
+        await Auth.Favoritos.remove(id);
         btn.classList.remove('active');
         btn.innerHTML = '<i data-lucide="heart" size="20"></i>';
     } else {
-        // Se não existe, adiciona
-        favoritos.push({ id, nome, descricao: desc, imagem: img });
+        await Auth.Favoritos.add({ id, nome, descricao: desc, imagem: img });
         btn.classList.add('active');
         btn.innerHTML = '<i data-lucide="heart" size="20" style="fill: #000;"></i>';
     }
 
-    localStorage.setItem('nexora_favoritos', JSON.stringify(favoritos));
     renderizarFavoritos(); // Atualiza a aba da biblioteca
-    
+
     if (window.lucide) lucide.createIcons();
 }
 
@@ -165,12 +163,12 @@ function toggleFavModal() {
             document.querySelectorAll('.page-section').forEach(section => {
                 section.classList.remove('active');
             });
-            
+
             // Mostra a seção alvo
             const targetPage = document.getElementById(`page-${pageId}`);
             if (targetPage) {
                 targetPage.classList.add('active');
-                
+
                 // Re-trigger animations
                 const animElements = targetPage.querySelectorAll('.animate-in');
                 animElements.forEach((el, i) => {
@@ -179,12 +177,15 @@ function toggleFavModal() {
                     el.style.animation = `fadeInUp 0.8s ease ${i * 0.1}s forwards`;
                 });
             }
-            
+
+            // A barra de progresso do carrossel só aparece na aba Início
+            document.body.classList.toggle('is-home', pageId === 'home');
+
             // Atualiza sidebar ativa
             document.querySelectorAll('.nav-icons a').forEach(link => {
                 link.classList.remove('active');
             });
-            
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (window.lucide) lucide.createIcons();
         }
@@ -202,17 +203,6 @@ function toggleFavModal() {
         btn.classList.add('active');
     }
  }
-        
-        function toggleInspiration() {
-            const content = document.getElementById('inspirationContent');
-            const btnText = document.getElementById('readMoreText');
-            content.classList.toggle('expanded');
-            if (content.classList.contains('expanded')) {
-                btnText.textContent = 'Ler menos';
-            } else {
-                btnText.textContent = 'Ler mais';
-            }
-        }
         
         function openModal(modalId) {
             const modal = document.getElementById(modalId);
@@ -237,12 +227,12 @@ function toggleFavModal() {
         }
         
 
-function renderizarFavoritos() {
+async function renderizarFavoritos() {
     const container = document.getElementById('favoritos-container');
     if (!container) return;
-    
-    const favoritos = JSON.parse(localStorage.getItem('nexora_favoritos') || '[]');
-    
+
+    const favoritos = await Auth.Favoritos.list();
+
     if (favoritos.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
@@ -265,14 +255,12 @@ function renderizarFavoritos() {
             </div>
         `).join('');
     }
-    
+
     if (window.lucide) lucide.createIcons();
 }
 
-function removerFavorito(id) {
-    let favoritos = JSON.parse(localStorage.getItem('nexora_favoritos') || '[]');
-    favoritos = favoritos.filter(f => f.id !== id);
-    localStorage.setItem('nexora_favoritos', JSON.stringify(favoritos));
+async function removerFavorito(id) {
+    await Auth.Favoritos.remove(id);
     renderizarFavoritos();
 }
         
@@ -474,6 +462,8 @@ window.addEventListener('DOMContentLoaded', () => {
     carregarDados();
     initCookieBanner();
     initHeroSwipe();
+    // a barra de progresso do carrossel só aparece na aba Início
+    document.body.classList.toggle('is-home', !!document.querySelector('#page-home.active'));
     if (window.lucide) lucide.createIcons();
 });
         // Lógica da Tela de Abertura

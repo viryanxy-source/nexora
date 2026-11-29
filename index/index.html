@@ -15,6 +15,11 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
+    <!-- Barra de progresso do carrossel: fixa no topo da página, em 100% da largura -->
+    <div class="hero-progress" id="hero-progress" role="progressbar" aria-label="Slide atual" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1">
+        <div class="hero-progress-fill" id="hero-progress-fill"></div>
+    </div>
+
     <div id="particles-js" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none;"></div>
     <!-- TELA DE ABERTURA -->
 <div id="splash-screen" data-splash="v2">
@@ -59,14 +64,9 @@
         <div id="page-home" class="page-section active">
             <div class="topbar">
                 <div class="breadcrumbs"><a onclick="switchPage('home')" class="active">Início</a></div>
-                <div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div>
+                <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
             </div>
             <section class="hero-section animate-in" id="hero-swipe" role="region" aria-roledescription="carrossel" aria-label="Destaques do universo" tabindex="0">
-                <!-- Barra de progresso do carrossel: ocupa 100% da largura no topo do hero -->
-                <div class="hero-progress" id="hero-progress" role="progressbar" aria-label="Slide atual" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1">
-                    <div class="hero-progress-fill" id="hero-progress-fill"></div>
-                </div>
-
                 <div class="hero-track" id="hero-track">
                     <!-- Slide 1 -->
                     <div class="hero-slide is-active" data-index="0">
@@ -82,10 +82,9 @@
                         <div class="hero-content">
                             <span class="tag"><i data-lucide="sparkles" size="14"></i> A Essência</span>
                             <h2 class="hero-title">Qual é a Inspiração?</h2>
-                            <div class="inspiration-content" id="inspirationContent">
+                            <div class="inspiration-content">
                                 <p class="inspiration-text">Nexora nasceu de uma necessidade de transformar a dor em algo palpável e belo. Durante tempos difíceis, a escrita se tornou o porto seguro. A ideia de um multiverso onde heróis não são perfeitos, mas lutam contra suas próprias sombras, reflete a jornada humana de superação.</p>
                             </div>
-                            <button class="btn-read-more" onclick="toggleInspiration()" aria-label="Expandir texto"><span id="readMoreText">Ler mais</span><i data-lucide="chevron-down" size="16"></i></button>
                         </div>
                     </div>
                 </div>
@@ -117,7 +116,7 @@
                         <span class="separator">/</span>
                         <a class="active">Iniciar Jornada</a>
                     </div>
-                    <div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div>
+                    <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
                 </div>
                 <div class="page-header">
                     <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
@@ -145,7 +144,7 @@
                         <span class="separator">/</span>
                         <a class="active">Explorar a Lore</a>
                     </div>
-                    <div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div>
+                    <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
                 </div>
                 <div class="page-header">
                     <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
@@ -182,7 +181,7 @@
                         <span class="separator">/</span>
                         <a class="active">Personagens</a>
                     </div>
-                    <div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div>
+                    <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
                 </div>
                 <div class="page-header">
                     <button class="btn-back" onclick="switchPage('lore')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
@@ -199,7 +198,7 @@
                         <span class="separator">/</span>
                         <a class="active">O Criador</a>
                     </div>
-                    <div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div>
+                    <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
                 </div>
                 <div class="page-header">
                     <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
@@ -238,7 +237,7 @@
             <span class="separator">/</span>
             <a class="active">Biblioteca</a>
         </div>
-        <div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div>
+        <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
     </div>
     <div class="page-header">
         <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
@@ -292,7 +291,7 @@
             <span class="separator">/</span>
             <a class="active">Política de Privacidade</a>
         </div>
-        <div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div>
+        <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
     </div>
     <div class="page-header">
         <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
@@ -322,7 +321,7 @@
                         <span class="separator">/</span>
                         <a class="active">Sobre o Projeto</a>
                     </div>
-                    <div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div>
+                    <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
                 </div>
                 <div class="page-header">
                     <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
@@ -443,6 +442,58 @@
 </div>
       
 
+<!-- MODAL DE CONTA / LOGIN -->
+<div class="modal-overlay" id="modal-conta" onclick="closeModal(event, 'modal-conta')">
+    <div class="modal-content modal-auth">
+        <button class="modal-close" onclick="closeModalBtn('modal-conta')" aria-label="Fechar"><i data-lucide="x" size="20"></i></button>
+
+        <!-- Estado: visitante -->
+        <div id="auth-view-guest">
+            <h2 class="auth-title" id="auth-title">Acesso ao Universo</h2>
+            <p class="auth-subtitle" id="auth-subtitle">Entre para sincronizar seus favoritos entre os dispositivos.</p>
+
+            <div class="auth-warning" id="auth-not-configured" hidden>
+                <i data-lucide="info" size="16"></i>
+                <span>O login ainda não foi ativado. É preciso preencher as chaves do Supabase em <code>js/config.js</code>.</span>
+            </div>
+
+            <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+                <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Entrar</button>
+                <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Criar conta</button>
+            </div>
+
+            <form id="auth-form" class="auth-form" novalidate>
+                <label class="auth-field">
+                    <span>E-mail</span>
+                    <input type="email" id="auth-email" placeholder="voce@email.com" autocomplete="email" required>
+                </label>
+                <label class="auth-field">
+                    <span>Senha</span>
+                    <input type="password" id="auth-password" placeholder="mínimo de 6 caracteres" minlength="6" autocomplete="current-password" required>
+                </label>
+                <div class="auth-message" id="auth-message" role="status" aria-live="polite"></div>
+                <button type="submit" class="btn-primary auth-submit" id="auth-submit">Entrar</button>
+            </form>
+
+            <p class="auth-note"><i data-lucide="shield-check" size="14"></i> Sua senha fica no servidor do Supabase. O Nexora nunca vê sua senha.</p>
+        </div>
+
+        <!-- Estado: logado -->
+        <div id="auth-view-user" hidden>
+            <h2 class="auth-title">Minha Conta</h2>
+            <div class="auth-user">
+                <div class="auth-avatar" id="auth-avatar">N</div>
+                <div class="auth-user-info">
+                    <strong id="auth-user-name">Visitante</strong>
+                    <span id="auth-user-email"></span>
+                </div>
+            </div>
+            <p class="auth-subtitle">Seus favoritos agora são salvos na nuvem e aparecem em qualquer dispositivo em que você entrar.</p>
+            <button type="button" class="auth-logout" id="auth-logout">Sair da conta</button>
+        </div>
+    </div>
+</div>
+
 <!-- BANNER DE COOKIES -->
 <div class="cookie-banner" id="cookieBanner">
     <div class="cookie-content">
@@ -544,6 +595,10 @@
     
     <!-- Dados centralizados do universo (produtos, personagens, estatísticas) -->
     <script src="../js/dados.js"></script>
+
+    <!-- Configuração e área de conta (Supabase) -->
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
 
     <script src="../js/script.js"></script>
     <!-- Tela de abertura cinematográfica -->
