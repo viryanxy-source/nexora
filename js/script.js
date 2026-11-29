@@ -34,7 +34,7 @@
                 `;
             }
 
-            // 3. Preencher Próximo Lançamento
+            // 3. Preencher Próximo Lançamento (bloco da aba Jornada)
             const launchContainer = document.getElementById('launch-container');
             if (launchContainer && DADOS.proximoLancamento) {
                 launchContainer.innerHTML = `
@@ -158,6 +158,9 @@ async function toggleFavModal() {
         // FUNÇÕES DE NAVEGAÇÃO E UI
         // ==========================================
 
+        // Telas que não são abas próprias: continuam destacadas dentro da aba de origem
+        const NAV_PAI = { characters: 'lore' };
+
         function switchPage(pageId) {
             // Esconde todas as seções
             document.querySelectorAll('.page-section').forEach(section => {
@@ -185,6 +188,17 @@ async function toggleFavModal() {
             document.querySelectorAll('.nav-icons a').forEach(link => {
                 link.classList.remove('active');
             });
+
+            // Destaca a aba aberta (telas filhas continuam na aba de origem)
+            const abaAtiva = NAV_PAI[pageId] || pageId;
+            document.querySelectorAll('.nav-icons a[data-nav]').forEach(link => {
+                if (link.dataset.nav === abaAtiva) link.classList.add('active');
+            });
+
+            // A aba "Minha Conta" mostra os favoritos do leitor
+            if (pageId === 'conta') {
+                renderizarFavoritos('conta-favoritos-container');
+            }
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (window.lucide) lucide.createIcons();
@@ -227,8 +241,8 @@ async function toggleFavModal() {
         }
         
 
-async function renderizarFavoritos() {
-    const container = document.getElementById('favoritos-container');
+async function renderizarFavoritos(containerId) {
+    const container = document.getElementById(containerId || 'favoritos-container');
     if (!container) return;
 
     const favoritos = await Auth.Favoritos.list();
@@ -262,6 +276,7 @@ async function renderizarFavoritos() {
 async function removerFavorito(id) {
     await Auth.Favoritos.remove(id);
     renderizarFavoritos();
+    renderizarFavoritos('conta-favoritos-container');
 }
         
         // Fechar menu ao clicar fora

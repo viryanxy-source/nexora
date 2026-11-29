@@ -256,56 +256,150 @@ const Auth = (() => {
    ============================================ */
 
 const ContaUI = (() => {
-    let modo = 'login';   // 'login' | 'signup'
+    /* A mesma tela de conta aparece em dois lugares:
+         - o modal flutuante  (prefixo ""    → id "auth-email")
+         - a aba "Minha Conta" (prefixo "conta-" → id "conta-auth-email")
+       Por isso cada instância procura os elementos com um prefixo
+       próprio e trabalha dentro do seu próprio bloco da página. */
 
-    function el(id) { return document.getElementById(id); }
+    function criarConta(opcoes) {
+        const P = opcoes.prefixo || '';
+        const el = id => document.getElementById(P + id);
+        const root = () => document.getElementById(opcoes.rootId);
+        let modo = 'login';   // 'login' | 'signup'
 
-    function mensagem(texto, tipo) {
-        const box = el('auth-message');
-        if (!box) return;
-        box.textContent = texto || '';
-        box.className = 'auth-message' + (texto ? ' visivel ' + (tipo || 'erro') : '');
+        function mensagem(texto, tipo) {
+            const box = el('auth-message');
+            if (!box) return;
+            box.textContent = texto || '';
+            box.className = 'auth-message' + (texto ? ' visivel ' + (tipo || 'erro') : '');
+        }
+
+        function trocarModo(novo) {
+            modo = novo;
+            const bloco = root();
+            if (bloco) {
+                bloco.querySelectorAll('[data-auth-tab]').forEach(t => {
+                    const ativo = t.dataset.authTab === modo;
+                    t.classList.toggle('active', ativo);
+                    t.setAttribute('aria-selected', ativo ? 'true' : 'false');
+                });
+            }
+            const email = el('auth-email');
+            const senha = el('auth-password');
+            const submit = el('auth-submit');
+            const titulo = el('auth-title');
+            const sub = el('auth-subtitle');
+            if (submit) submit.textContent = modo === 'signup' ? 'Criar conta' : 'Entrar';
+            if (senha) senha.setAttribute('autocomplete', modo === 'signup' ? 'new-password' : 'current-password');
+            if (email) email.placeholder = modo === 'signup' ? 'seu@email.com' : 'voce@email.com';
+            if (titulo) titulo.textContent = modo === 'signup' ? 'Criar sua conta' : 'Acesso ao Universo';
+            if (sub) sub.textContent = modo === 'signup'
+                ? 'Salve seus favoritos na nuvem e leve para qualquer dispositivo.'
+                : 'Entre para sincronizar seus favoritos entre os dispositivos.';
+            mensagem('');
+        }
+
+        function atualizarUsuario() {
+            const nome = Auth.nomeExibido();
+            const email = Auth.currentUser()?.email || '';
+            if (el('auth-user-name')) el('auth-user-name').textContent = nome;
+            if (el('auth-user-email')) el('auth-user-email').textContent = email;
+            if (el('auth-avatar')) el('auth-avatar').textContent = Auth.inicial();
+            if (el('auth-logout')) el('auth-logout').textContent = 'Sair da conta';
+        }
+
+        /* Deixa a tela no estado certo: visitante ou leitor logado. */
+        function atualizarEstado() {
+            const logado = Auth.isLogged();
+            const guest = el('auth-view-guest');
+            const user = el('auth-view-user');
+            if (guest) guest.hidden = logado;
+            if (user) user.hidden = !logado;
+            const aviso = el('auth-not-configured');
+            if (aviso) aviso.hidden = Auth.isConfigured();
+            if (logado) atualizarUsuario();
+            if (opcoes.favoritosId) {
+                const card = document.getElementById(opcoes.favoritosId);
+                if (card) card.hidden = !logado;
+            }
+            if (opcoes.layoutId) {
+                const layout = document.getElementById(opcoes.layoutId);
+                if (layout) layout.classList.toggle('sem-favoritos', !logado);
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function enviar(evento) {
+            evento.preventDefault();
+            const email = (el('auth-email').value || '').trim();
+            const senha = el('auth-password').value || '';
+            const submit = el('auth-submit');
+
+            if (!email || !senha) {
+                mensagem('Preencha e-mail e senha.');
+                return;
+            }
+            if (modo === 'signup' && senha.length < 6) {
+                mensagem('A senha precisa ter pelo menos 6 caracteres.');
+                return;
+            }
+
+            submit.disabled = true;
+            submit.textContent = 'Aguarde...';
+            mensagem('');
+
+            try {
+                if (modo === 'signup') {
+                    const novo = await Auth.cadastrar(email, senha);
+                    if (novo && novo.email && !novo.confirmed_at && novo.identities) {
+                        mensagem('Conta criada! Confirme seu e-mail e depois entre.', 'ok');
+                    } else {
+                        mensagem('Conta criada! Bem-vindo ao universo.', 'ok');
+                        if (opcoes.fecharModal) closeModalBtn('modal-conta');
+                    }
+                } else {
+                    await Auth.entrar(email, senha);
+                    mensagem('Bem-vindo de volta!', 'ok');
+                    if (opcoes.fecharModal) closeModalBtn('modal-conta');
+                }
+            } catch (err) {
+                mensagem(err.message || 'Não foi possível concluir.', 'erro');
+            } finally {
+                submit.disabled = false;
+                submit.textContent = modo === 'signup' ? 'Criar conta' : 'Entrar';
+            }
+        }
+
+        async function sair() {
+            try {
+                await Auth.sair();
+                if (opcoes.fecharModal) closeModalBtn('modal-conta');
+                mensagem('');
+            } catch (err) {
+                mensagem(err.message || 'Não foi possível sair.', 'erro');
+            }
+        }
+
+        function init() {
+            const bloco = root();
+            if (bloco) {
+                bloco.querySelectorAll('[data-auth-tab]').forEach(tab => {
+                    tab.addEventListener('click', () => trocarModo(tab.dataset.authTab));
+                });
+            }
+            const form = el('auth-form');
+            if (form) form.addEventListener('submit', enviar);
+            const logout = el('auth-logout');
+            if (logout) logout.addEventListener('click', sair);
+            atualizarEstado();
+        }
+
+        return { init, atualizarEstado, trocarModo };
     }
 
-    function trocarModo(novo) {
-        modo = novo;
-        document.querySelectorAll('.auth-tab').forEach(t => {
-            t.classList.toggle('active', t.dataset.authTab === modo);
-        });
-        const email = el('auth-email');
-        const senha = el('auth-password');
-        const submit = el('auth-submit');
-        const titulo = el('auth-title');
-        const sub = el('auth-subtitle');
-        if (submit) submit.textContent = modo === 'signup' ? 'Criar conta' : 'Entrar';
-        if (senha) senha.setAttribute('autocomplete', modo === 'signup' ? 'new-password' : 'current-password');
-        if (email) email.placeholder = modo === 'signup' ? 'seu@email.com' : 'voce@email.com';
-        if (titulo) titulo.textContent = modo === 'signup' ? 'Criar sua conta' : 'Acesso ao Universo';
-        if (sub) sub.textContent = modo === 'signup'
-            ? 'Salve seus favoritos na nuvem e leve para qualquer dispositivo.'
-            : 'Entre para sincronizar seus favoritos entre os dispositivos.';
-        mensagem('');
-    }
-
-    function abrir() {
-        const logado = Auth.isLogged();
-        el('auth-view-guest').hidden = logado;
-        el('auth-view-user').hidden = !logado;
-        const aviso = el('auth-not-configured');
-        if (aviso) aviso.hidden = Auth.isConfigured();
-        if (logado) atualizarUsuario();
-        openModal('modal-conta');
-        if (window.lucide) lucide.createIcons();
-    }
-
-    function atualizarUsuario() {
-        const nome = Auth.nomeExibido();
-        const email = Auth.currentUser()?.email || '';
-        if (el('auth-user-name')) el('auth-user-name').textContent = nome;
-        if (el('auth-user-email')) el('auth-user-email').textContent = email;
-        if (el('auth-avatar')) el('auth-avatar').textContent = Auth.inicial();
-        if (el('auth-logout')) el('auth-logout').textContent = 'Sair da conta';
-    }
+    const modal = criarConta({ prefixo: '', rootId: 'modal-conta', fecharModal: true });
+    const pagina = criarConta({ prefixo: 'conta-', rootId: 'page-conta', fecharModal: false, favoritosId: 'conta-favoritos-card', layoutId: 'conta-layout' });
 
     function atualizarBotaoTopo() {
         const logado = Auth.isLogged();
@@ -325,77 +419,29 @@ const ContaUI = (() => {
         if (window.lucide) lucide.createIcons();
     }
 
-    async function enviar(evento) {
-        evento.preventDefault();
-        const email = (el('auth-email').value || '').trim();
-        const senha = el('auth-password').value || '';
-        const submit = el('auth-submit');
-
-        if (!email || !senha) {
-            mensagem('Preencha e-mail e senha.');
-            return;
-        }
-        if (modo === 'signup' && senha.length < 6) {
-            mensagem('A senha precisa ter pelo menos 6 caracteres.');
-            return;
-        }
-
-        submit.disabled = true;
-        submit.textContent = 'Aguarde...';
-        mensagem('');
-
-        try {
-            if (modo === 'signup') {
-                const user = await Auth.cadastrar(email, senha);
-                if (user && user.email && !user.confirmed_at && user.identities) {
-                    mensagem('Conta criada! Confirme seu e-mail e depois entre.', 'ok');
-                } else {
-                    mensagem('Conta criada! Bem-vindo ao universo.', 'ok');
-                    closeModalBtn('modal-conta');
-                }
-            } else {
-                await Auth.entrar(email, senha);
-                mensagem('Bem-vindo de volta!', 'ok');
-                closeModalBtn('modal-conta');
-            }
-        } catch (err) {
-            mensagem(err.message || 'Não foi possível concluir.', 'erro');
-        } finally {
-            submit.disabled = false;
-            submit.textContent = modo === 'signup' ? 'Criar conta' : 'Entrar';
-        }
-    }
-
-    async function sair() {
-        try {
-            await Auth.sair();
-            closeModalBtn('modal-conta');
-            mensagem('');
-        } catch (err) {
-            mensagem(err.message || 'Não foi possível sair.', 'erro');
-        }
+    function abrir() {
+        modal.atualizarEstado();
+        openModal('modal-conta');
+        if (window.lucide) lucide.createIcons();
     }
 
     function init() {
         document.querySelectorAll('[data-account-btn]').forEach(btn => {
             btn.addEventListener('click', abrir);
         });
-        document.querySelectorAll('.auth-tab').forEach(tab => {
-            tab.addEventListener('click', () => trocarModo(tab.dataset.authTab));
-        });
-        const form = el('auth-form');
-        if (form) form.addEventListener('submit', enviar);
-        const logout = el('auth-logout');
-        if (logout) logout.addEventListener('click', sair);
+        modal.init();
+        pagina.init();
 
+        /* Um único ouvinte de sessão cuida de todas as telas:
+           botão do topo, modal e aba "Minha Conta". */
         Auth.onChange(() => {
             atualizarBotaoTopo();
-            if (!el('auth-view-guest').hidden && Auth.isLogged()) {
-                el('auth-view-guest').hidden = true;
-                el('auth-view-user').hidden = false;
-                atualizarUsuario();
+            modal.atualizarEstado();
+            pagina.atualizarEstado();
+            if (typeof renderizarFavoritos === 'function') {
+                renderizarFavoritos();
+                renderizarFavoritos('conta-favoritos-container');
             }
-            if (typeof renderizarFavoritos === 'function') renderizarFavoritos();
         });
 
         atualizarBotaoTopo();

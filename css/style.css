@@ -18,6 +18,7 @@
         }
         
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        [hidden] { display: none !important; }
         html { scroll-behavior: smooth; }
         
         body { 
@@ -112,7 +113,7 @@
         #page-home > .hero-section,
         #page-home > .about-section,
         #page-home > .home-grid-extra { margin-bottom: 48px; }
-        #page-lore > .launch-block { margin-top: 28px; }
+        #page-history > .launch-block { margin-top: 28px; }
         .tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(212, 175, 55, 0.15); color: var(--gold-accent); padding: 8px 18px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; border: 1px solid rgba(212, 175, 55, 0.2); }
         .hero-title { font-family: 'Cinzel', serif; font-size: 3.5rem; line-height: 1.1; margin-bottom: 20px; text-shadow: 0 4px 20px rgba(0,0,0,0.5); }
         .hero-subtitle { color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 30px; }
@@ -304,6 +305,16 @@
 .auth-user-info span { color: var(--text-secondary); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; }
 .auth-logout { width: 100%; background: rgba(255, 68, 68, 0.1); border: 1px solid rgba(255, 68, 68, 0.35); color: #ff8a8a; padding: 12px; border-radius: 10px; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.92rem; transition: all 0.25s ease; }
 .auth-logout:hover { background: rgba(255, 68, 68, 0.2); color: #ffb0b0; }
+
+/* ---------- ABA "MINHA CONTA" ---------- */
+.conta-layout { display: grid; grid-template-columns: minmax(320px, 1fr) 1.25fr; gap: 25px; align-items: start; }
+/* sem login (ou sem favoritos) o cartão ocupa a linha toda, centralizado */
+.conta-layout.sem-favoritos { grid-template-columns: minmax(320px, 520px); justify-content: center; }
+.conta-card { background: var(--surface-color); backdrop-filter: blur(16px); border: 1px solid var(--surface-border); border-radius: 24px; padding: 32px; transition: all 0.3s ease; }
+.conta-card:hover { border-color: rgba(212, 175, 55, 0.45); }
+.conta-card-title { font-family: 'Cinzel', serif; color: var(--gold-accent); font-size: 1.35rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.conta-fav-card .empty-state { padding: 40px 20px; }
+.conta-fav-card .fav-item:last-child { margin-bottom: 0; }
 .btn-fav { background: transparent; border: 1px solid var(--gold-accent); color: var(--gold-accent); padding: 8px 16px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; transition: all 0.3s ease; font-weight: 600; }
 .btn-fav:hover, .btn-fav.active { background: var(--gold-accent); color: #000; }
 .fixed-footer { margin-top: auto; text-align: center; color: var(--text-secondary); font-size: 0.8rem; padding: 40px 20px; z-index: 1; }
@@ -322,6 +333,7 @@
     .about-section, .creator-layout { grid-template-columns: 1fr; }
     .about-visual, .creator-photo { height: 300px; }
     .big-card-grid { grid-template-columns: 1fr; }
+    .conta-layout, .conta-layout.sem-favoritos { grid-template-columns: 1fr; }
     .page-title { font-size: 1.8rem; }
 }
 @media (max-width: 768px) {

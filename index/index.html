@@ -39,7 +39,8 @@
     <a onclick="toggleMenu(); switchPage('lore')"><i data-lucide="globe" size="18"></i> A Lore</a>
     <a onclick="toggleMenu(); switchPage('creator')"><i data-lucide="user" size="18"></i> O Criador</a>
     <a onclick="toggleMenu(); switchPage('library')"><i data-lucide="library" size="18"></i> Biblioteca</a>
-            <a onclick="toggleMenu(); switchPage('about')"><i data-lucide="info" size="18"></i> Sobre o Projeto</a>
+    <a onclick="toggleMenu(); switchPage('conta')"><i data-lucide="circle-user-round" size="18"></i> Minha Conta</a>
+    <a onclick="toggleMenu(); switchPage('about')"><i data-lucide="info" size="18"></i> Sobre o Projeto</a>
 </div>
 <div class="app-container" data-splash-content>
     <aside class="sidebar">
@@ -47,12 +48,13 @@
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg>
         </div>
         <nav class="nav-icons" aria-label="Navegação principal">
-            <a onclick="switchPage('home')" class="active" aria-label="Início"><i data-lucide="home"></i></a>
-            <a onclick="switchPage('history')" aria-label="Jornada"><i data-lucide="book"></i></a>
-            <a onclick="switchPage('lore')" aria-label="Lore"><i data-lucide="globe"></i></a>
-            <a onclick="switchPage('creator')" aria-label="Criador"><i data-lucide="user"></i></a>
-            <a onclick="switchPage('library')" aria-label="Biblioteca"><i data-lucide="library"></i></a>
-                <a onclick="switchPage('about')" aria-label="Sobre"><i data-lucide="info"></i></a>
+            <a onclick="switchPage('home')" data-nav="home" class="active" aria-label="Início"><i data-lucide="home"></i></a>
+            <a onclick="switchPage('history')" data-nav="history" aria-label="Jornada"><i data-lucide="book"></i></a>
+            <a onclick="switchPage('lore')" data-nav="lore" aria-label="Lore"><i data-lucide="globe"></i></a>
+            <a onclick="switchPage('creator')" data-nav="creator" aria-label="Criador"><i data-lucide="user"></i></a>
+            <a onclick="switchPage('library')" data-nav="library" aria-label="Biblioteca"><i data-lucide="library"></i></a>
+            <a onclick="switchPage('conta')" data-nav="conta" aria-label="Minha Conta"><i data-lucide="circle-user-round"></i></a>
+            <a onclick="switchPage('about')" data-nav="about" aria-label="Sobre"><i data-lucide="info"></i></a>
         </nav>
     </aside>
     <main class="main-content">
@@ -134,6 +136,8 @@
                         <p>A linha do tempo desde a criação até o caos atual.</p>
                     </div>
                 </div>
+                <!-- PRÓXIMO LANÇAMENTO (bloco da aba Jornada) -->
+                <div class="extra-block launch-block animate-in" id="launch-container"></div>
             </div>
             
             <!-- PÁGINA: LORE -->
@@ -167,8 +171,6 @@
                         <p>Os grupos que moldam o destino dos mundos.</p>
                     </div>
                 </div>
-                <!-- PRÓXIMO LANÇAMENTO (movido da aba Início para a aba Lore) -->
-                <div class="extra-block launch-block animate-in" id="launch-container"></div>
             </div>
             
             <!-- PÁGINA: PERSONAGENS (Preenchida pelo JS) -->
@@ -280,6 +282,81 @@
         </div>
     </div>
 </div>
+
+        <!-- PÁGINA: MINHA CONTA -->
+        <div id="page-conta" class="page-section">
+            <div class="topbar">
+                <div class="breadcrumbs">
+                    <a onclick="switchPage('home')">Início</a>
+                    <span class="separator">/</span>
+                    <a class="active">Minha Conta</a>
+                </div>
+                <div class="topbar-right"><button class="account-btn" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button><div class="topbar-logo" onclick="switchPage('home')" role="button" aria-label="Ir para o início" title="Nexora"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg></div></div>
+            </div>
+            <div class="page-header">
+                <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
+                <h1 class="page-title">Minha Conta</h1>
+            </div>
+
+            <div class="conta-layout" id="conta-layout">
+                <!-- Visitante: entrar ou criar conta -->
+                <div class="conta-card animate-in" id="conta-auth-view-guest">
+                    <h2 class="auth-title" id="conta-auth-title">Acesso ao Universo</h2>
+                    <p class="auth-subtitle" id="conta-auth-subtitle">Entre para sincronizar seus favoritos entre os dispositivos.</p>
+
+                    <div class="auth-warning" id="conta-auth-not-configured" hidden>
+                        <i data-lucide="info" size="16"></i>
+                        <span>O login ainda não foi ativado. É preciso preencher as chaves do Supabase em <code>js/config.js</code>.</span>
+                    </div>
+
+                    <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+                        <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Entrar</button>
+                        <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Criar conta</button>
+                    </div>
+
+                    <form id="conta-auth-form" class="auth-form" novalidate>
+                        <label class="auth-field">
+                            <span>E-mail</span>
+                            <input type="email" id="conta-auth-email" placeholder="voce@email.com" autocomplete="email" required>
+                        </label>
+                        <label class="auth-field">
+                            <span>Senha</span>
+                            <input type="password" id="conta-auth-password" placeholder="mínimo de 6 caracteres" minlength="6" autocomplete="current-password" required>
+                        </label>
+                        <div class="auth-message" id="conta-auth-message" role="status" aria-live="polite"></div>
+                        <button type="submit" class="btn-primary auth-submit" id="conta-auth-submit">Entrar</button>
+                    </form>
+
+                    <p class="auth-note"><i data-lucide="shield-check" size="14"></i> Sua senha fica no servidor do Supabase. O Nexora nunca vê sua senha.</p>
+                </div>
+
+                <!-- Leitor logado -->
+                <div class="conta-card animate-in" id="conta-auth-view-user" hidden>
+                    <h2 class="auth-title">Minha Conta</h2>
+                    <div class="auth-user">
+                        <div class="auth-avatar" id="conta-auth-avatar">N</div>
+                        <div class="auth-user-info">
+                            <strong id="conta-auth-user-name">Visitante</strong>
+                            <span id="conta-auth-user-email"></span>
+                        </div>
+                    </div>
+                    <p class="auth-subtitle">Seus favoritos agora são salvos na nuvem e aparecem em qualquer dispositivo em que você entrar.</p>
+                    <button type="button" class="auth-logout" id="conta-auth-logout">Sair da conta</button>
+                </div>
+
+                <!-- Favoritos do leitor -->
+                <div class="conta-card conta-fav-card animate-in" id="conta-favoritos-card" hidden>
+                    <h3 class="conta-card-title"><i data-lucide="heart"></i> Meus Favoritos</h3>
+                    <div id="conta-favoritos-container">
+                        <div class="empty-state">
+                            <i data-lucide="heart" size="48" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
+                            <h3>Nenhum favorito ainda</h3>
+                            <p>Personagens, armas e artefatos que você marcar com o coração aparecerão aqui.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         
             <!-- PÁGINA: SOBRE O PROJETO -->
 

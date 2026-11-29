@@ -19,8 +19,23 @@ supabase.sql      → Estrutura do banco (tabela de favoritos + segurança)
 ## Onde editar
 
 - **Personagens, estatísticas e dados do criador:** `js/dados.js`
+- **Próximo lançamento (bloco da aba Jornada):** `js/dados.js` → `proximoLancamento`
 - **Textos fixos das telas:** `index/index.html`
 - **Cores, fontes e layout:** `css/style.css` (as variáveis ficam no `:root` do começo do arquivo)
+
+## Abas do site
+
+A navegação (barra lateral no desktop, menu no mobile) tem estas abas:
+
+| Aba | Onde fica | Observação |
+|---|---|---|
+| Início | `index/index.html` → `#page-home` | Hero com swipe + estatísticas |
+| Jornada | `#page-history` | Livros, Cronologia e o bloco **Próximo Lançamento** |
+| A Lore | `#page-lore` | Personagens, Armas, Facções |
+| O Criador | `#page-creator` | Dados do autor |
+| Biblioteca | `#page-library` | Leituras, Histórico e Favoritos |
+| **Minha Conta** | `#page-conta` | Login, cadastro e os favoritos do leitor |
+| Sobre | `#page-about` | Informações do projeto |
 
 ## Hero com swipe
 
@@ -35,6 +50,11 @@ e some quando você sai da aba Início. Para passar de slide:
 ---
 
 ## Área de login (Supabase)
+
+O login aparece em **dois lugares**: no botão de conta do topo de cada tela (que abre um modal) e
+na aba **"Minha Conta"** da navegação (página completa, com login, cadastro e os favoritos do
+leitor). As duas telas usam a mesma lógica (`js/auth.js`), então configurando uma vez as duas
+funcionam.
 
 A área de conta é opcional. **Sem configurar nada, o site continua funcionando como antes** — os
 favoritos ficam salvos no navegador (localStorage). Configurando, eles passam a ficar na nuvem e
@@ -59,7 +79,7 @@ Em **Project Settings → Data API** (ou **API**), copie:
 - **Project URL** → parece `https://abcdefghijklm.supabase.co`
 - **anon public key** → começa com `eyJhbGciOi...`
 
-### Passo 4 — colar no site
+### Passo 4a — colar no site (você mesmo)
 
 Abra `js/config.js` e troque os dois valores:
 
@@ -70,7 +90,13 @@ window.SUPABASE_CONFIG = {
 };
 ```
 
-Salve, publique, e pronto. O botão de conta aparece no topo, à esquerda da logo.
+Salve, publique, e pronto.
+
+### Passo 4b — ou me mande as chaves (mais fácil)
+
+Se preferir, é só **me mandar aqui no chat a Project URL e a anon public key** que eu preencho o
+`js/config.js` e já publico. A partir daí as próximas edições continuam funcionando direto no
+mesmo lugar — as chaves já ficam no repositório, e nenhum outro passo é necessário.
 
 ### Passo 5 — (opcional) confirmar e-mail
 
@@ -85,6 +111,27 @@ libere o acesso na hora:
   dados são as políticas de RLS do `supabase.sql`.
 - A **service_role key** NÃO pode ir no `js/config.js`. Ela burla todas as políticas e daria
   acesso total ao banco. Ela só deve ser usada em servidor.
+
+## Domínio próprio (de graça)
+
+O GitHub Pages com **domínio customizado é grátis** — inclusive o certificado HTTPS (Let's
+Encrypt). Só o registro do domínio em si é pago (registrador + renovação anual, tipicamente
+R$ 40–80/ano para `.com.br`).
+
+Quando você tiver o domínio:
+
+1. Crie um arquivo `CNAME` na **raiz** do repositório com uma linha só: `seudominio.com.br`
+2. No painel do registrador, crie os registros DNS:
+
+   | Tipo | Nome | Valor |
+   |---|---|---|
+   | CNAME | `www` | `viryanxy-source.github.io` |
+   | A | `@` | `185.199.108.153` (e mais as outras 3 do GitHub) |
+
+3. Em **Settings → Pages → Custom domain**, escreva `seudominio.com.br` e salve
+4. Marque **Enforce HTTPS** (o certificado é emitido em ~1 hora)
+
+Pronto: o site passa a responder no seu domínio, com cadeado, sem custo de hospedagem.
 
 ---
 
