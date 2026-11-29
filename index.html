@@ -37,6 +37,25 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="main-content">
 
+        <!-- MENU MOBILE -->
+        <div class="mobile-topbar">
+            <div class="mobile-logo" onclick="toggleMenu()">
+                <i data-lucide="menu" size="24"></i>
+            </div>
+            <div class="user-avatar">V</div>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <button class="close-btn" onclick="toggleMenu()" aria-label="Fechar menu">
+                <i data-lucide="x" size="28"></i>
+            </button>
+            <a onclick="switchPage('home'); toggleMenu()"><i data-lucide="home" size="20"></i> Início</a>
+            <a onclick="switchPage('lore'); toggleMenu()"><i data-lucide="book-open" size="20"></i> A Lore</a>
+            <a onclick="switchPage('library'); toggleMenu()"><i data-lucide="library" size="20"></i> Biblioteca</a>
+            <a onclick="switchPage('creator'); toggleMenu()"><i data-lucide="user" size="20"></i> O Criador</a>
+            <a onclick="switchPage('about'); toggleMenu()"><i data-lucide="info" size="20"></i> Sobre</a>
+        </div>
+
         <!-- PÁGINA: INÍCIO -->
         <div id="page-home" class="page-section active">
             <div class="topbar">
@@ -46,34 +65,84 @@
                 <div class="user-avatar">V</div>
             </div>
 
-            <div class="page-header">
-                <h1 class="page-title">Bem-vindo ao Nexora</h1>
-            </div>
-
-            <div class="big-card-grid">
-                <div class="big-card card-armas animate-in" onclick="switchPage('lore')">
-                    <div class="big-card-icon"><i data-lucide="book-open" size="32"></i></div>
-                    <h3>Explorar a Lore</h3>
-                    <p>Mergulhe no universo, conheça os personagens e descubra os segredos.</p>
-                </div>
-                <div class="big-card card-reinos animate-in" onclick="switchPage('library')">
-                    <div class="big-card-icon"><i data-lucide="library" size="32"></i></div>
-                    <h3>Biblioteca</h3>
-                    <p>Acesse suas leituras, histórico e favoritos.</p>
-                </div>
-                <div class="big-card card-cronologia animate-in" onclick="switchPage('creator')">
-                    <div class="big-card-icon"><i data-lucide="user" size="32"></i></div>
-                    <h3>O Criador</h3>
-                    <p>Conheça a mente por trás deste universo.</p>
+            <!-- Hero -->
+            <div class="hero-section animate-in">
+                <div class="hero-content">
+                    <div class="tag">
+                        <i data-lucide="flame" size="14"></i>
+                        Novo Mundo Descoberto
+                    </div>
+                    <h1 class="hero-title">Bem-vindo ao Universo Nexora</h1>
+                    <p class="hero-subtitle">Explore as crônicas, os reinos esquecidos e os heróis que moldam o destino de múltiplas realidades.</p>
+                    <div class="hero-buttons">
+                        <button class="btn-primary" onclick="switchPage('lore')">
+                            <i data-lucide="compass" size="18"></i>
+                            Iniciar Jornada
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Estatísticas -->
-            <div id="stats-container" style="margin-top: 40px;"></div>
-            <div id="progress-container"></div>
+            <!-- About -->
+            <div class="about-section animate-in">
+                <div class="about-text">
+                    <h2>O Que é Nexora?</h2>
+                    <p>Nexora não é apenas um mundo; é um multiverso interconectado. Nascido da imaginação e moldado por conflitos épicos, cada canto deste universo guarda uma história esperando para ser contada.</p>
+                </div>
+                <div class="about-visual"></div>
+            </div>
 
-            <!-- Próximo Lançamento -->
-            <div id="launch-container" style="margin-top: 40px;"></div>
+            <!-- Home Grid Extra -->
+            <div class="home-grid-extra">
+                <div class="extra-block launch-block animate-in">
+                    <i data-lucide="clock" size="32" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
+                    <h3>Próximo Lançamento</h3>
+                    <p>Nenhum lançamento pendente no momento.<br>O criador está tecendo novas histórias.</p>
+                </div>
+                <div class="extra-block stats-block animate-in">
+                    <i data-lucide="bar-chart-3" size="32" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
+                    <h3>Universo em Números</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <h4>3</h4>
+                            <span>Mundos</span>
+                        </div>
+                        <div class="stat-item">
+                            <h4>2</h4>
+                            <span>Personagens</span>
+                        </div>
+                        <div class="stat-item">
+                            <h4>0</h4>
+                            <span>Livros</span>
+                        </div>
+                        <div class="stat-item">
+                            <h4>∞</h4>
+                            <span>Possibilidades</span>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Progresso do Universo</span>
+                            <span>15%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 15%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inspiration -->
+            <div class="inspiration-section animate-in">
+                <h2>Qual é a Inspiração?</h2>
+                <div class="inspiration-content" id="inspirationContent">
+                    <p class="inspiration-text">Nexora nasceu de uma necessidade de transformar a dor em algo palpável e belo. Durante tempos difíceis, a escrita se tornou o porto seguro. A ideia de um multiverso onde heróis não são perfeitos, mas lutam contra suas próprias sombras, reflete a jornada humana de superação.</p>
+                </div>
+                <button class="btn-read-more" onclick="toggleInspiration()">
+                    <span id="readMoreText">Ler mais</span>
+                    <i data-lucide="chevron-down" size="16"></i>
+                </button>
+            </div>
         </div>
 
         <!-- PÁGINA: LORE -->
@@ -188,7 +257,7 @@
             <div id="tab-leitura" class="tab-content active">
                 <div class="empty-state">
                     <i data-lucide="book-open" size="48" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
-                    <h3>Nenhuma leitura em andamento</h3>
+                    <h3>Sua Biblioteca está Vazia</h3>
                     <p>Os livros e contos do universo Nexora ainda estão sendo escritos.</p>
                 </div>
             </div>
@@ -250,35 +319,13 @@
 </div>
 
 <!-- MODAIS -->
-<div class="modal-overlay" id="modal-livros" onclick="closeModal(event, 'modal-livros')">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeModalBtn('modal-livros')" aria-label="Fechar"><i data-lucide="x"></i></button>
-        <div class="modal-hero" style="background: linear-gradient(135deg, #1a1510, #0f0a05);"></div>
-        <div class="modal-body">
-            <h2>Livros e Contos</h2>
-            <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-livros-text">As crônicas oficiais do universo Nexora ainda estão sendo escritas. Em breve, novas histórias serão reveladas.</p>
-        </div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="modal-cronologia" onclick="closeModal(event, 'modal-cronologia')">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeModalBtn('modal-cronologia')" aria-label="Fechar"><i data-lucide="x"></i></button>
-        <div class="modal-hero" style="background: linear-gradient(135deg, #1a1a2e, #0f0f1e);"></div>
-        <div class="modal-body">
-            <h2>Cronologia</h2>
-            <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-cronologia-text">A linha do tempo desde a criação até o caos atual está em desenvolvimento.</p>
-        </div>
-    </div>
-</div>
-
 <div class="modal-overlay" id="modal-armas" onclick="closeModal(event, 'modal-armas')">
     <div class="modal-content">
         <button class="modal-close" onclick="closeModalBtn('modal-armas')" aria-label="Fechar"><i data-lucide="x"></i></button>
         <div class="modal-hero" style="background: linear-gradient(135deg, #2d1810, #1a0f08);"></div>
         <div class="modal-body">
             <h2>Armas e Artefatos</h2>
-            <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-armas-text">Itens lendários, magias e relíquias antigas do universo Nexora.</p>
+            <p style="color: var(--text-secondary); margin-top: 15px;">Itens lendários, magias e relíquias antigas do universo Nexora.</p>
         </div>
     </div>
 </div>
@@ -289,7 +336,7 @@
         <div class="modal-hero" style="background: linear-gradient(135deg, #1a2040, #0f1530);"></div>
         <div class="modal-body">
             <h2>Facções e Reinos</h2>
-            <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-reinos-text">Os grupos que moldam o destino dos mundos.</p>
+            <p style="color: var(--text-secondary); margin-top: 15px;">Os grupos que moldam o destino dos mundos.</p>
         </div>
     </div>
 </div>
@@ -335,106 +382,4 @@
             <p>
                 O Nexora utiliza tecnologias de armazenamento para melhorar sua experiência,
                 como salvar seus personagens favoritos e preferências de navegação.
-                Você pode gerenciar suas preferências ou ler nossa
-                <a onclick="switchPage('about')">Política de Privacidade</a>.
-            </p>
-        </div>
-        <div class="cookie-buttons">
-            <button class="cookie-btn cookie-btn-manage" onclick="openCookiePrefs()">
-                <i data-lucide="settings" size="14"></i> Gerenciar
-            </button>
-            <button class="cookie-btn cookie-btn-reject" onclick="rejectCookies()">
-                Negar todos
-            </button>
-            <button class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">
-                Aceitar todos
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL DE PREFERÊNCIAS DE COOKIES -->
-<div class="cookie-prefs-overlay" id="cookiePrefsOverlay">
-    <div class="cookie-prefs-modal">
-        <div class="cookie-prefs-header">
-            <h2>Preferências de Cookies</h2>
-            <button class="cookie-prefs-close" onclick="closeCookiePrefs()">
-                <i data-lucide="x" size="24"></i>
-            </button>
-        </div>
-        <div class="cookie-prefs-body">
-            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">
-                Escolha quais categorias de cookies você deseja permitir. Os cookies essenciais não podem ser desativados.
-            </p>
-            <div class="cookie-category">
-                <div class="cookie-category-header">
-                    <h4><i data-lucide="shield" size="16" style="color: var(--gold-accent)"></i> Essenciais</h4>
-                    <label class="toggle-switch">
-                        <input type="checkbox" checked disabled>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <p>Necessários para o funcionamento básico do site, como salvar seus favoritos e preferências de navegação.</p>
-            </div>
-            <div class="cookie-category">
-                <div class="cookie-category-header">
-                    <h4><i data-lucide="sliders" size="16" style="color: var(--gold-accent)"></i> Funcionais</h4>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="cookie-functional" checked>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <p>Permitem personalizar sua experiência, como lembrar suas escolhas de tema e idioma.</p>
-            </div>
-            <div class="cookie-category">
-                <div class="cookie-category-header">
-                    <h4><i data-lucide="bar-chart-2" size="16" style="color: var(--gold-accent)"></i> Analíticos</h4>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="cookie-analytics">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <p>Ajudam a entender como você usa o site, para que possamos melhorar a experiência (atualmente desativado).</p>
-            </div>
-            <div class="cookie-category">
-                <div class="cookie-category-header">
-                    <h4><i data-lucide="megaphone" size="16" style="color: var(--gold-accent)"></i> Marketing</h4>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="cookie-marketing">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <p>Usados para exibir conteúdo relevante e ofertas personalizadas (atualmente desativado).</p>
-            </div>
-        </div>
-        <div class="cookie-prefs-footer">
-            <button class="cookie-btn cookie-btn-reject" onclick="rejectCookies(); closeCookiePrefs();">
-                Negar todos
-            </button>
-            <button class="cookie-btn cookie-btn-accept" onclick="saveCookiePrefs()">
-                Salvar preferências
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- TELA DE ABERTURA (ANTIGA - será substituída pela v2) -->
-<div id="splash-screen">
-    <div class="splash-logo">
-        <i data-lucide="globe" size="64"></i>
-    </div>
-    <h1 class="splash-title">NEXORA</h1>
-    <p class="splash-subtitle">O conhecimento que precede a aurora</p>
-    <button class="btn-start" type="button" onclick="entrarNoUniverso()">ENTRAR</button>
-</div>
-
-<footer class="fixed-footer">
-    <p>© 2026 <strong>Nexora</strong>. Todos os direitos reservados. | <a onclick="switchPage('about')" style="color: var(--gold-accent); cursor: pointer; text-decoration: underline;">Política de Privacidade</a></p>
-</footer>
-
-<!-- Scripts -->
-<script src="dados.js"></script>
-<script src="js/script.js"></script>
-
-</body>
-</html>
+                Você pode gerenciar suas preferências o
