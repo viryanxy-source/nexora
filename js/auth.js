@@ -144,7 +144,9 @@ const Auth = (() => {
         if (limpo) opcoes.data = { nome: limpo };
         const { data, error } = await client.auth.signUp({ email, password: senha, options: opcoes });
         if (error) throw traduzirErro(error);
-        return data.user;
+        /* A sessão é o sinal certo: se veio, o leitor já entrou
+           (sem sessão = ainda precisa confirmar o e-mail). */
+        return { user: data.user, sessao: data.session };
     }
 
     async function sair() {
@@ -431,11 +433,11 @@ const ContaUI = (() => {
                 if (modo === 'signup') {
                     const campo = el('cadastro-nome');
                     const novo = await Auth.cadastrar(email, senha, campo ? (campo.value || '') : '');
-                    if (novo && novo.email && !novo.confirmed_at && novo.identities) {
-                        mensagem('Conta criada! Confirme seu e-mail e depois entre.', 'ok');
-                    } else {
+                    if (novo && novo.sessao) {
                         mensagem('Conta criada! Bem-vindo ao universo.', 'ok');
                         if (opcoes.fecharModal) closeModalBtn('modal-conta');
+                    } else {
+                        mensagem('Conta criada! Confirme seu e-mail e depois entre.', 'ok');
                     }
                 } else {
                     await Auth.entrar(email, senha);
