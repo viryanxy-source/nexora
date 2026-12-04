@@ -1,0 +1,39 @@
+name: Keep-alive do Supabase
+
+# O plano gratis do Supabase pausa projetos sem atividade de banco por
+# 7 dias. Um site de leitura passa semanas sem ninguem entrar na conta,
+# entao o projeto acabaria pausado. Esta rotina faz uma consulta leve a
+# cada 3 dias e mantem o projeto acordado. Custo zero.
+
+on:
+  schedule:
+    - cron: "23 9 */3 * *"   # a cada 3 dias, 09:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    name: Manter o projeto acordado
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o banco
+        run: |
+          set -euo pipefail
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' js/config.js | head -1)
+          KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' js/config.js | head -1)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::notice::config.js sem URL/chave — keep-alive ignorado."
+            exit 0
+          fi
+          CODE=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "apikey: $KEY" \
+            -H "Authorization: Bearer $KEY" \
+            "$URL/rest/v1/personagens?select=id&limit=1")
+          echo "HTTP $CODE"
+          if [ "$CODE" = "200" ]; then
+            echo "Projeto ativo."
+          else
+            echo "::warning::Resposta $CODE do Supabase — confira o projeto."
+          fi

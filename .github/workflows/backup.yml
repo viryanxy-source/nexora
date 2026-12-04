@@ -1,0 +1,49 @@
+name: Backup do banco
+
+# O plano gratis do Supabase nao tem backup automatico. Esta rotina
+# roda um pg_dump diario e guarda o arquivo como artifact do GitHub
+# (90 dias por padrao, 30 aqui). Para guardar por mais tempo, veja o
+# README: da para mandar o dump para um repositorio privado.
+
+on:
+  schedule:
+    - cron: "41 2 * * *"   # todo dia as 02:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Dump do banco
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a configuracao
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::notice::Segredo SUPABASE_DB_URL nao configurado — backup ignorado."
+            echo "::notice::Crie o segredo em Settings > Secrets > Actions (ver README)."
+            exit 0
+          fi
+
+      - name: Dump do Postgres
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PGCONNECT_TIMEOUT: "20"
+        run: |
+          set -euo pipefail
+          pg_dump --dbname="$SUPABASE_DB_URL" --no-owner --no-privileges --format=plain > dump.sql
+          gzip -9 dump.sql
+          echo "Dump gerado: $(du -h dump.sql.gz | cut -f1)"
+          head -c 200 dump.sql
+
+      - name: Guardar o arquivo
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-nexora-${{ github.run_number }}
+          path: dump.sql.gz
+          retention-days: 30

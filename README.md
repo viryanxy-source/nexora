@@ -4,16 +4,19 @@ Onde ter poder significa carregar um peso. Um universo onde os heróis não são
 ## Estrutura
 
 ```
-index.html        → Redirecionamento para /index/ (mantém o GitHub Pages na raiz)
-index/index.html  → O site completo (todas as telas em página única)
-css/style.css     → Todo o estilo do site
-js/dados.js       → Dados centralizados (personagens, estatísticas, criador)
-js/script.js      → Lógica do site (navegação, modais, favoritos, cookies, swipe do hero)
-js/auth.js        → Área de conta (login/cadastro) e favoritos na nuvem
-js/config.js      → Chaves do Supabase (você preenche aqui)
-js/splash.js      → Tela de abertura cinematográfica
-supabase.sql      → Estrutura do banco (tabelas de favoritos e perfis + segurança)
-*.jpg / *.png     → Imagens (ficam na raiz do repositório)
+index.html                  → Redirecionamento para /index/ (mantém o GitHub Pages na raiz)
+index/index.html            → O site completo (todas as telas em página única)
+css/style.css               → Todo o estilo do site (inclui os temas)
+js/dados.js                 → Dados centralizados (personagens, estatísticas, criador)
+js/script.js                → Lógica do site (navegação, modais, favoritos, cookies, swipe do hero)
+js/auth.js                  → Área de conta (login/cadastro) e favoritos na nuvem
+js/tema.js                  → Temas da interface (imersivo / leitor / sepia)
+js/config.js                → Chaves do Supabase (você preenche aqui)
+js/splash.js                → Tela de abertura cinematográfica
+supabase.sql                → Estrutura do banco (todas as tabelas + segurança)
+.github/workflows/          → Keep-alive do Supabase e backup do banco
+*.webp                      → Imagens otimizadas (ficam na raiz do repositório)
+ideias/                     → Referências de design (21st.dev) — não são usadas pelo site
 ```
 
 ## Onde editar
@@ -36,6 +39,28 @@ A navegação (barra lateral no desktop, menu no mobile) tem estas abas:
 | Biblioteca | `#page-library` | Leituras, Histórico e Favoritos |
 | **Minha Conta** | `#page-conta` | Login, cadastro, nome de exibição e os favoritos do leitor |
 | Sobre | `#page-about` | Informações do projeto |
+
+## Temas da interface
+
+O leitor escolhe como o site aparece. O botão circular fica **no topo da barra lateral**
+(entre o logo e a navegação), há um atalho **no menu do celular** e um seletor com as
+três opções na aba **Minha Conta**.
+
+| Tema | Como é |
+|---|---|
+| **Imersivo** | Roxo e dourado, brilhos, partículas de fundo (padrão) |
+| **Leitor** | Preto e branco, sem brilho, sem partículas, tipografia serifada para leitura |
+| **Sépia** | Leitura clássica de livro |
+
+O tema fica salvo em dois lugares: no `localStorage` (aplica na hora) e na tabela
+`perfis` do Supabase (coluna `tema`), então ele acompanha o leitor entre dispositivos.
+Quem não tem conta continua com o tema salvo no próprio navegador.
+
+**Como o tema funciona por baixo dos panos:** tudo no site é dirigido por variáveis CSS
+definidas em `:root` (`--accent`, `--accent-glow`, `--accent-2`, `--bg-color`…). Trocar de
+tema é só sobrescrever essas variáveis em `[data-theme="leitor"]` e afins — nenhum
+JavaScript por tela. Para criar um novo tema, copie um bloco desses e acrescente a
+variável em `:root`.
 
 ## Hero com swipe
 
@@ -71,6 +96,10 @@ aparecem em qualquer dispositivo em que você entrar.
 No projeto, abra **SQL Editor → New query**, cole o conteúdo inteiro de `supabase.sql` e clique em **Run**.
 Ele cria duas tabelas: `favoritos` (com as políticas de segurança/RLS que garantem que cada leitor
 só veja os favoritos dele) e `perfis` (o **nome de exibição** escolhido por cada leitor).
+
+O `supabase.sql` também cria as tabelas `progresso` e `historico_leitura` (para guardar
+onde o leitor parou), o catálogo `personagens` (somente leitura) e a coluna `tema` em
+`perfis`. Tudo é idempotente: pode rodar de novo sem quebrar nada.
 
 > **Rodou uma versão antiga do script?** O `GRANT` das tabelas fica no fim do arquivo — sem ele o
 > site avisa `permission denied for table favoritos`. Se for o caso, rode só este bloco:
@@ -178,6 +207,48 @@ movir o conteúdo de `index/index.html` para a raiz e ajustar os caminhos de
 
 ## Imagens
 
-As imagens continuam na raiz do repositório. Por isso, dentro de `js/` e `css/` elas são
-referenciadas com `../` na frente — por exemplo `url('../mare.jpg')` no CSS e
-`imagem: "../mare.jpg"` em `js/dados.js`.
+As imagens continuam na raiz do repositório, agora em **WebP** (com o canal alpha
+preservado nos fundos, que são transparentes). Por isso, dentro de `js/` e `css/` elas são
+referenciadas com `../` na frente — por exemplo `url('../mare-43.webp')` no CSS e
+`imagem: "../mare-43.webp"` em `js/dados.js`.
+
+Os arquivos foram convertidos para o tamanho real de exibição (o maior uso de um fundo
+é um card de 615×310 px) e ficaram **97% mais leves**: a pasta de imagens do repositório
+caiu de 29,7 MB para 815 KB, e a aba Jornada passou a pesar ~0,36 MB por visita em vez de
+28,5 MB. Há também versões pequenas (`*-thumb.webp`, 160×160) para a lista de favoritos.
+
+Se for trocar as imagens por outras no futuro, exporte em **WebP**, no tamanho da maior
+tela em que a imagem aparece, e mantenha o alpha nos fundos.
+
+## Backup e keep-alive (GitHub Actions)
+
+Duas rotinas em `.github/workflows/` cuidam do que o plano grátis do Supabase não dá:
+
+- **`keep-alive.yml`** — a cada 3 dias faz uma consulta leve no banco. O plano grátis
+  pausa projetos sem atividade por 7 dias, e um site de leitura passa semanas sem
+  ninguém entrar na conta.
+- **`backup.yml`** — todo dia roda um `pg_dump` e guarda o arquivo como artifact do
+  GitHub (30 dias de retenção). Para o backup funcionar, crie o segredo
+  `SUPABASE_DB_URL` em **Settings → Secrets → Actions**, com a URL de conexão do banco:
+  `postgresql://postgres.REFERENCIA:SENHA@aws-0-REGIAO.pooler.supabase.com:6543/postgres`
+  (a URL e a senha ficam em **Supabase → Project Settings → Database**). Sem o segredo, a
+  rotina apenas avisa e sai — não dá erro.
+
+## E-mail e recuperação de senha
+
+O cadastro hoje funciona sem confirmação de e-mail porque o SMTP embutido do Supabase
+manda só **2 e-mails por hora**. Para ligar a confirmação de e-mail e a recuperação de
+senha, monte um SMTP próprio gratuito (Resend entrega 3.000 e-mails/mês; Brevo, 300/dia)
+e aponte em **Supabase → Authentication → SMTP**. Depois disso, em **Sign In / Providers →
+E-mail**, marque “Confirm email” de novo.
+
+## Segurança
+
+- A lista de favoritos é montada com `createElement` + `textContent`, sem `innerHTML` com
+  dado do usuário, e o botão de remover usa delegação de eventos (sem `onclick` inline).
+  Antes, um nome de favorito malicioso virava HTML na conta de quem o criou.
+- As políticas de RLS do `supabase.sql` garantem que cada leitor só lê e escreve os
+  próprios registros, e o papel `anon` (visitante sem sessão) não tem mais permissão
+  sobre as tabelas de usuário.
+- A **service_role key** nunca vai para o navegador. Quem protege os dados são as
+  políticas de RLS, não a chave pública.

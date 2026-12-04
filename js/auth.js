@@ -179,7 +179,7 @@ const Auth = (() => {
 
         const { data, error } = await client
             .from('perfis')
-            .select('id, nome')
+            .select('id, nome, tema')
             .eq('id', user.id)
             .maybeSingle();
 
@@ -190,6 +190,11 @@ const Auth = (() => {
 
         if (data) {
             perfil = data;
+            /* o tema salvo na conta vale mais que o do navegador:
+               assim o leitor encontra a interface como deixou em outro dispositivo */
+            if (data.tema && window.Tema && typeof window.Tema.aplicarDaConta === 'function') {
+                window.Tema.aplicarDaConta(data.tema);
+            }
         } else {
             perfil = await salvarNome(nomePadrao(), true);
         }
@@ -204,8 +209,8 @@ const Auth = (() => {
 
         const { data, error } = await client
             .from('perfis')
-            .upsert({ id: user.id, nome: limpo }, { onConflict: 'id' })
-            .select('id, nome')
+            .upsert({ id: user.id, nome: limpo, tema: temaAtual() }, { onConflict: 'id' })
+            .select('id, nome, tema')
             .single();
 
         if (error) {
@@ -223,9 +228,34 @@ const Auth = (() => {
         return perfil;
     }
 
+    /* O tema escolhido pelo leitor tambem fica na conta (tabela perfis). */
+    async function salvarTema(tema) {
+        if (!client || !user) return null;
+        const { data, error } = await client
+            .from('perfis')
+            .upsert({ id: user.id, nome: (perfil && perfil.nome) || '', tema: tema || 'imersivo' }, { onConflict: 'id' })
+            .select('id, nome, tema')
+            .single();
+        if (error) {
+            console.warn('[Nexora] salvar tema:', error.message);
+            return null;
+        }
+        perfil = data;
+        return perfil;
+    }
+
+    /* tema atual, sem depender da ordem de carregamento do tema.js */
+    function temaAtual() {
+        try {
+            if (window.Tema && typeof window.Tema.atualTema === 'function') return window.Tema.atualTema();
+        } catch (e) { /* ignora */ }
+        return 'imersivo';
+    }
+
     const Perfil = {
         carregar: carregarPerfil,
-        salvar: salvarNome
+        salvar: salvarNome,
+        salvarTema: salvarTema
     };
 
     /* ---------- favoritos ---------- */

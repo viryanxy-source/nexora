@@ -9,7 +9,19 @@
     <title>Nexora | O Universo de Mundos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Cinzel:wght@600;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Aplica o tema salvo ANTES da primeira pintura, para nao piscar o tema errado -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('nexora_tema') || 'imersivo';
+                if (['imersivo', 'leitor', 'sepia'].indexOf(t) === -1) t = 'imersivo';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'imersivo');
+            }
+        })();
+    </script>
     <script src="https://unpkg.com/lucide@0.460.0"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <link rel="stylesheet" href="../css/style.css">
@@ -41,12 +53,14 @@
     <a onclick="toggleMenu(); switchPage('library')"><i data-lucide="library" size="18"></i> Biblioteca</a>
     <a onclick="toggleMenu(); switchPage('conta')"><i data-lucide="circle-user-round" size="18"></i> Minha Conta</a>
     <a onclick="toggleMenu(); switchPage('about')"><i data-lucide="info" size="18"></i> Sobre o Projeto</a>
+    <a onclick="toggleMenu(); if (window.Tema) Tema.alternar();"><i data-lucide="palette" size="18"></i> Mudar o tema</a>
 </div>
 <div class="app-container" data-splash-content>
     <aside class="sidebar">
         <div class="logo-icon" onclick="switchPage('home')" role="button" aria-label="Ir para início">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg>
         </div>
+        <button class="tema-btn" type="button" data-tema-btn aria-label="Mudar o tema" title="Mudar o tema"><i data-lucide="sparkles" size="18"></i></button>
         <nav class="nav-icons" aria-label="Navegação principal">
             <a onclick="switchPage('home')" data-nav="home" class="active" aria-label="Início"><i data-lucide="home"></i></a>
             <a onclick="switchPage('history')" data-nav="history" aria-label="Jornada"><i data-lucide="book"></i></a>
@@ -359,6 +373,29 @@
                     <button type="button" class="auth-logout" id="conta-auth-logout">Sair da conta</button>
                 </div>
 
+                <!-- Tema da interface -->
+                <div class="conta-card animate-in" id="conta-tema-card">
+                    <h3 class="conta-card-title"><i data-lucide="palette"></i> Tema da Interface</h3>
+                    <p class="auth-subtitle" style="margin-bottom: 18px;">Escolha como o Nexora aparece para você. A escolha fica salva neste navegador e, se você entrar na conta, ela acompanha você em outros dispositivos.</p>
+                    <div class="tema-grade" role="group" aria-label="Escolher tema">
+                        <button type="button" class="tema-opcao" data-tema-opcao="imersivo" aria-pressed="true">
+                            <span class="tema-icone"><i data-lucide="sparkles" size="20"></i></span>
+                            <strong>Imersivo</strong>
+                            <span>Roxo e dourado</span>
+                        </button>
+                        <button type="button" class="tema-opcao" data-tema-opcao="leitor" aria-pressed="false">
+                            <span class="tema-icone"><i data-lucide="book-open" size="20"></i></span>
+                            <strong>Leitor</strong>
+                            <span>Preto e branco</span>
+                        </button>
+                        <button type="button" class="tema-opcao" data-tema-opcao="sepia" aria-pressed="false">
+                            <span class="tema-icone"><i data-lucide="feather" size="20"></i></span>
+                            <strong>Sépia</strong>
+                            <span>Leitura clássica</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Favoritos do leitor -->
                 <div class="conta-card conta-fav-card animate-in" id="conta-favoritos-card" hidden>
                     <h3 class="conta-card-title"><i data-lucide="heart"></i> Meus Favoritos</h3>
@@ -392,16 +429,28 @@
     <div class="creator-layout">
         <div class="creator-info" style="grid-column: 1 / -1;">
             <div class="info-block animate-in">
-                <h3><i data-lucide="shield"></i> Seus Dados</h3>
-                <p style="color: var(--text-secondary); line-height: 1.8;">O Universo Nexora valoriza a sua privacidade. Este site não coleta dados pessoais, não utiliza ferramentas de rastreamento (como Google Analytics) e não compartilha informações com terceiros.</p>
+                <h3><i data-lucide="user"></i> O que coletamos</h3>
+                <p style="color: var(--text-secondary); line-height: 1.8;">Se você criar uma conta, guardamos: <strong>e-mail</strong>, <strong>senha</strong> (processada e mantida pelo Supabase — o Nexora nunca vê a sua senha), <strong>nome de exibição</strong> escolhido por você, <strong>favoritos</strong>, <strong>progresso de leitura</strong> e <strong>tema da interface</strong>. Se você entrar com o Google, o Google também recebe os dados do seu perfil conforme a política dele.</p>
             </div>
             <div class="info-block animate-in">
-                <h3><i data-lucide="database"></i> Armazenamento Local</h3>
-                <p style="color: var(--text-secondary); line-height: 1.8;">Utilizamos apenas o <strong>armazenamento local (localStorage)</strong> do seu navegador para salvar os seus personagens favoritos e as suas preferências de cookies. Essas informações ficam salvas apenas no seu dispositivo e não são enviadas para nenhum servidor.</p>
+                <h3><i data-lucide="database"></i> Onde os dados ficam</h3>
+                <p style="color: var(--text-secondary); line-height: 1.8;">Tudo é armazenado no <strong>Supabase</strong> (autenticação e banco de dados), com servidores nos Estados Unidos. Não usamos ferramentas de rastreamento (como Google Analytics), não vendemos e não compartilhamos seus dados com anunciantes. Os únicos serviços externos são o login social do Google e o CDN que serve as imagens do site.</p>
+            </div>
+            <div class="info-block animate-in">
+                <h3><i data-lucide="scale"></i> Por que coletamos</h3>
+                <p style="color: var(--text-secondary); line-height: 1.8;">A base legal é a <strong>execução de contrato</strong> (manter sua conta e o que você favoritou sincronizado), o <strong>consentimento</strong> (cookies e preferências de tela) e o <strong>legítimo interesse</strong> (entender o uso do site de forma agregada, sem identificar você).</p>
+            </div>
+            <div class="info-block animate-in">
+                <h3><i data-lucide="key"></i> Seus direitos</h3>
+                <p style="color: var(--text-secondary); line-height: 1.8;">Você pode pedir <strong>acesso, correção, portabilidade e exclusão</strong> dos seus dados a qualquer momento, e revogar o consentimento limpando as preferências no seu navegador. Ao excluir a conta, os registros vinculados a ela são removidos do banco.</p>
+            </div>
+            <div class="info-block animate-in">
+                <h3><i data-lucide="hard-drive"></i> O que fica no seu navegador</h3>
+                <p style="color: var(--text-secondary); line-height: 1.8;">Usamos o <strong>armazenamento local (localStorage)</strong> do navegador para guardar o tema escolhido, a sua decisão sobre cookies e — enquanto você não estiver com conta — os favoritos. Esses dados ficam no seu dispositivo e você pode apagá-los limpando os dados do site.</p>
             </div>
             <div class="info-block animate-in">
                 <h3><i data-lucide="mail"></i> Contato</h3>
-                <p style="color: var(--text-secondary); line-height: 1.8;">Se você tiver dúvidas sobre esta política, entre em contato pelo e-mail <strong>nakmuayw@gmail.com</strong>.</p>
+                <p style="color: var(--text-secondary); line-height: 1.8;">Para qualquer dúvida sobre esta política ou sobre os seus dados, escreva para <strong>nakmuayw@gmail.com</strong>. Esta página pode ser atualizada conforme o site evolui — a data da última atualização fica sempre aqui.</p>
             </div>
         </div>
     </div>
@@ -694,6 +743,7 @@
 
     <!-- Configuração e área de conta (Supabase) -->
     <script src="../js/config.js"></script>
+    <script src="../js/tema.js"></script>
     <script src="../js/auth.js"></script>
 
     <script src="../js/script.js"></script>
