@@ -9,9 +9,9 @@ index/index.html            → O site completo (todas as telas em página únic
 css/style.css               → Todo o estilo do site (inclui os temas)
 js/dados.js                 → Dados centralizados (personagens, estatísticas, criador)
 js/script.js                → Lógica do site (navegação, modais, favoritos, cookies, swipe do hero)
-js/auth.js                  → Área de conta (login/cadastro) e favoritos na nuvem
+js/auth.js                  → Área de conta (login/cadastro), recuperação de senha e favoritos na nuvem
 js/tema.js                  → Temas da interface (imersivo / leitor / sepia)
-js/config.js                → Chaves do Supabase (você preenche aqui)
+js/config.js                → Chaves do Supabase + o endereço do site (siteUrl)
 js/splash.js                → Tela de abertura cinematográfica
 supabase.sql                → Estrutura do banco (todas as tabelas + segurança)
 .github/workflows/          → Keep-alive do Supabase e backup do banco
@@ -126,9 +126,14 @@ Abra `js/config.js` e troque os dois valores:
 ```js
 window.SUPABASE_CONFIG = {
     url: "https://abcdefghijklm.supabase.co",
-    anonKey: "eyJhbGciOi..."
+    anonKey: "eyJhbGciOi...",
+    siteUrl: "https://viryanxy-source.github.io/nexora/"
 };
 ```
+
+O `siteUrl` é o endereço do site no Supabase. É ele que faz o e-mail de confirmação e o
+link de recuperação de senha voltarem para o site certo — se estiver vazio ou errado, o
+leitor cai num `localhost` e não consegue entrar. Troque pelo seu domínio quando tiver.
 
 Salve, publique, e pronto.
 
@@ -143,23 +148,24 @@ mesmo lugar — as chaves já ficam no repositório, e nenhum outro passo é nec
 Em **Authentication → URL Configuration**:
 
 - **Site URL:** `https://viryanxy-source.github.io/nexora/`
-- **Redirect URLs:** acrescente a mesma URL e, se um dia houver domínio próprio,
+- **Redirect URLs:** acrescente a mesma URL, a versão com subpasta
+  `https://viryanxy-source.github.io/nexora/index/` e, se um dia houver domínio próprio,
   `https://seudominio.com.br/`
 
-Isso importa para o e-mail de confirmação: sem isso o link leva o leitor para um
-`localhost` e ele não consegue voltar ao site.
+Isso importa para o e-mail de confirmação e para o link de recuperação de senha: sem isso
+o link leva o leitor para um `localhost` e ele não consegue voltar ao site. O mesmo
+endereço precisa estar no `siteUrl` do `js/config.js`.
 
-### Passo 6 — (opcional) confirmar e-mail
+### Passo 6 — confirmar e-mail
 
-Por padrão o Supabase pede confirmação de e-mail no cadastro. **No plano grátis isso trava o
-site**: o SMTP nativo do Supabase manda pouquíssimos e-mails por hora, e o próprio cadastro passa a
-responder *"email rate limit exceeded"*. Para o cadastro funcionar de imediato:
+A confirmação de e-mail está **ligada** no projeto (Authentication → Sign In / Providers →
+Email → "Confirm email"), com um SMTP próprio do Brevo apontado para o projeto. Isso
+significa que um cadastro novo só entra depois de confirmar o e-mail — e o e-mail só sai
+se a chave SMTP do Brevo estiver correta (veja **E-mail, confirmação de conta e recuperação
+de senha**).
 
-**Authentication → Sign In / Providers → Email** → desmarque **"Confirm email"**.
-
-Aí o cadastro libera a sessão na hora e nenhum e-mail é enviado. Se um dia você quiser voltar a
-exigir confirmação, o caminho é configurar um **SMTP próprio** (o **Site URL** precisa apontar
-para o site, como no Passo 5).
+Se você ainda não tiver o SMTP resolvido, **desmarque "Confirm email"** por enquanto: o
+cadastro volta a liberar a sessão na hora e nenhum e-mail é enviado.
 
 ### Nome de exibição
 
@@ -234,13 +240,42 @@ Duas rotinas em `.github/workflows/` cuidam do que o plano grátis do Supabase n
   (a URL e a senha ficam em **Supabase → Project Settings → Database**). Sem o segredo, a
   rotina apenas avisa e sai — não dá erro.
 
-## E-mail e recuperação de senha
+## E-mail, confirmação de conta e recuperação de senha
 
-O cadastro hoje funciona sem confirmação de e-mail porque o SMTP embutido do Supabase
-manda só **2 e-mails por hora**. Para ligar a confirmação de e-mail e a recuperação de
-senha, monte um SMTP próprio gratuito (Resend entrega 3.000 e-mails/mês; Brevo, 300/dia)
-e aponte em **Supabase → Authentication → SMTP**. Depois disso, em **Sign In / Providers →
-E-mail**, marque “Confirm email” de novo.
+### O que já está pronto no site
+
+- O botão **"Esqueci minha senha"** existe no modal de login e na aba **Minha Conta**.
+- Ao pedir a recuperação, o site envia o link do Supabase para o e-mail informado e
+  mostra *"Enviamos o link de recuperacao para ..."*.
+- Ao voltar pelo link, o site abre o modal **"Nova senha"** e o leitor grava a senha nova
+  sem precisar sair e entrar de novo.
+- O botão **"Confirm email"** do painel do Supabase está **ligado**: quem se cadastra
+  agora precisa confirmar o e-mail antes de entrar.
+
+Tudo isso depende do SMTP. Sem servidor de e-mail configurado, o Supabase não sai nenhum
+e-mail e o link de recuperação nunca chega.
+
+### SMTP do Brevo (até 300 e-mails/dia no plano grátis)
+
+O projeto está com o SMTP do Brevo apontado em **Authentication → SMTP** (host
+`smtp-relay.brevo.com`, porta `587`, remetente `viryanxy@gmail.com`, nome do remetente
+"Nexora"). O que falta é a **chave SMTP em si**:
+
+1. No Brevo, abra **Senders & Domains** e confirme que `viryanxy@gmail.com` está
+   verificado — sem isso o e-mail sai como spam ou é recusado.
+2. No Brevo, abra **SMTP & API** e copie a **chave SMTP atual** (a que começa com
+   `xsmtpsib-`).
+3. No Supabase, cole essa chave em **Authentication → SMTP → SMTP Password** e salve.
+
+Depois disso, teste em **Authentication → SMTP → Send test email**.
+
+### Se o SMTP ainda não estiver pronto
+
+Com o SMTP quebrado, um cadastro novo cria a conta mas **não consegue confirmar o e-mail**
+(e o link de recuperação não sai). As contas já existentes continuam entrando normalmente.
+Para destravar o cadastro enquanto isso, em **Authentication → Sign In / Providers →
+Email**, desmarque **"Confirm email"**: o cadastro libera a sessão na hora e nenhum e-mail
+passa a ser necessário.
 
 ## Segurança
 

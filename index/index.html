@@ -343,6 +343,7 @@
                         </label>
                         <div class="auth-message" id="conta-auth-message" role="status" aria-live="polite"></div>
                         <button type="submit" class="btn-primary auth-submit" id="conta-auth-submit">Entrar</button>
+                        <button type="button" class="auth-link" id="conta-auth-esqueci">Esqueci minha senha</button>
                     </form>
 
                     <p class="auth-note"><i data-lucide="shield-check" size="14"></i> Sua senha fica no servidor do Supabase. O Nexora nunca vê sua senha.</p>
@@ -618,6 +619,7 @@
                 </label>
                 <div class="auth-message" id="auth-message" role="status" aria-live="polite"></div>
                 <button type="submit" class="btn-primary auth-submit" id="auth-submit">Entrar</button>
+                <button type="button" class="auth-link" id="auth-esqueci">Esqueci minha senha</button>
             </form>
 
             <p class="auth-note"><i data-lucide="shield-check" size="14"></i> Sua senha fica no servidor do Supabase. O Nexora nunca vê sua senha.</p>
@@ -749,5 +751,22 @@
     <script src="../js/script.js"></script>
     <!-- Tela de abertura cinematográfica -->
     <script src="../js/splash.js"></script>
+<!-- Modal: definir nova senha (o leitor chega aqui pelo link de recuperacao) -->
+<div class="modal-overlay" id="modal-nova-senha" onclick="closeModal(event, 'modal-nova-senha')">
+    <div class="modal-content modal-auth">
+        <button class="modal-close" onclick="closeModalBtn('modal-nova-senha')" aria-label="Fechar"><i data-lucide="x" size="20"></i></button>
+        <h2 class="auth-title">Nova senha</h2>
+        <p class="auth-subtitle">Escolha uma nova senha para a sua conta do Nexora.</p>
+        <form id="nova-senha-form" class="auth-form" novalidate>
+            <label class="auth-field">
+                <span>Nova senha</span>
+                <input type="password" id="nova-senha-input" placeholder="minimo de 6 caracteres" minlength="6" autocomplete="new-password" required>
+            </label>
+            <div class="auth-message" id="nova-senha-message" role="status" aria-live="polite"></div>
+            <button type="submit" class="btn-primary auth-submit">Salvar nova senha</button>
+        </form>
+    </div>
+</div>
+
 </body>
 </html>
