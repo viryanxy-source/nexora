@@ -20,13 +20,13 @@ const DADOS = {
             id: "mare",
             nome: "Maré",
             descricao: "A entidade primordial, personificação da água nos infinitos universos.",
-            imagem: "../mare.jpg"
+            imagem: "../mare-43.webp"
         },
         {
             id: "ananke",
             nome: "Ananke",
             descricao: "A personificação da realidade, tecendo os fios do destino.",
-            imagem: "../ananke.jpg"
+            imagem: "../ananke-43.webp"
         }
     ]
 };

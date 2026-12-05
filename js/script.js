@@ -69,11 +69,24 @@
                     card.style.animationDelay = `${index * 0.1}s`; // Animação em cascata
                     card.onclick = () => abrirModalPersonagem(char);
                     
-                    card.innerHTML = `
-                        <div class="char-img" style="background-image: url('${char.imagem}');"></div>
-                        <h3>${char.nome}</h3>
-                        <p style="color: var(--text-secondary); padding: 0 15px; font-size: 0.9rem;">${char.descricao}</p>
-                    `;
+                    const imgBox = document.createElement('div');
+                    imgBox.className = 'char-img';
+                    const imgUrl = urlImagemSegura(char.imagem);
+                    if (imgUrl) imgBox.style.backgroundImage = `url("${imgUrl}")`;
+
+                    const nomeEl = document.createElement('h3');
+                    nomeEl.textContent = char.nome || '';
+
+                    const descEl = document.createElement('p');
+                    descEl.style.color = 'var(--text-secondary)';
+                    descEl.style.padding = '0 15px';
+                    descEl.style.fontSize = '0.9rem';
+                    descEl.textContent = char.descricao || '';
+
+                    card.innerHTML = '';
+                    card.appendChild(imgBox);
+                    card.appendChild(nomeEl);
+                    card.appendChild(descEl);
                     charContainer.appendChild(card);
                 });
             }
@@ -241,33 +254,85 @@ async function toggleFavModal() {
         }
         
 
+/* --------------------------------------------------------------------------
+   SEGURANCA — o favorito vem do banco e o cliente e quem escreve nele.
+   Por isso nada de interpolar dado do usuario em HTML: a lista e montada
+   com createElement + textContent, e o botao de remover usa delegacao
+   de eventos (sem onclick inline, sem escapar de atributo).
+   -------------------------------------------------------------------------- */
+
+/* Aceita somente caminhos de imagem do catalogo ou URLs https de CDN. */
+function urlImagemSegura(valor) {
+    const s = String(valor || '').trim();
+    if (!s) return '';
+    if (/^https:\/\//i.test(s)) return s.replace(/["'()\\]/g, '');
+    if (/^[\w\-./]+\.(webp|png|jpe?g|gif|svg|avif)$/i.test(s)) return s.replace(/["'()\\]/g, '');
+    return '';
+}
+
 async function renderizarFavoritos(containerId) {
     const container = document.getElementById(containerId || 'favoritos-container');
     if (!container) return;
 
+    /* delegacao de eventos: uma vez so, mesmo que a lista seja redesenhada */
+    if (!container.dataset.favDelegado) {
+        container.dataset.favDelegado = '1';
+        container.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-fav-id]');
+            if (btn && btn.dataset.favId) removerFavorito(btn.dataset.favId);
+        });
+    }
+
     const favoritos = await Auth.Favoritos.list();
 
+    container.innerHTML = '';
+
     if (favoritos.length === 0) {
-        container.innerHTML = `
-            <div class="empty-state">
-                <i data-lucide="heart" size="48" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
-                <h3>Nenhum favorito ainda</h3>
-                <p>Personagens, armas e artefatos que você marcar com o coração aparecerão aqui.</p>
-            </div>
+        const vazio = document.createElement('div');
+        vazio.className = 'empty-state';
+        vazio.innerHTML = `
+            <i data-lucide="heart" size="48" style="color: var(--accent); margin-bottom: 15px;"></i>
+            <h3>Nenhum favorito ainda</h3>
+            <p>Personagens, armas e artefatos que você marcar com o coração aparecerão aqui.</p>
         `;
+        container.appendChild(vazio);
     } else {
-        container.innerHTML = favoritos.map(fav => `
-            <div class="fav-item">
-                <div class="fav-img" style="background-image: url('${fav.imagem}');"></div>
-                <div class="fav-info">
-                    <h4>${fav.nome}</h4>
-                    <span style="color: var(--text-secondary); font-size: 0.85rem;">${fav.descricao.substring(0, 60)}...</span>
-                </div>
-                <button class="btn-remove-fav" onclick="removerFavorito('${fav.id}')" aria-label="Remover">
-                    <i data-lucide="x" size="16"></i>
-                </button>
-            </div>
-        `).join('');
+        favoritos.forEach(fav => {
+            const item = document.createElement('div');
+            item.className = 'fav-item';
+
+            const img = document.createElement('div');
+            img.className = 'fav-img';
+            const url = urlImagemSegura(fav.imagem);
+            if (url) img.style.backgroundImage = `url("${url}")`;
+
+            const info = document.createElement('div');
+            info.className = 'fav-info';
+
+            const nome = document.createElement('h4');
+            nome.textContent = fav.nome || '';
+
+            const descricao = document.createElement('span');
+            descricao.style.color = 'var(--text-secondary)';
+            descricao.style.fontSize = '0.85rem';
+            const texto = String(fav.descricao || '');
+            descricao.textContent = texto.length > 60 ? texto.slice(0, 60) + '...' : texto;
+
+            info.appendChild(nome);
+            info.appendChild(descricao);
+
+            const btn = document.createElement('button');
+            btn.className = 'btn-remove-fav';
+            btn.type = 'button';
+            btn.setAttribute('aria-label', 'Remover favorito');
+            btn.dataset.favId = String(fav.id || '');
+            btn.innerHTML = '<i data-lucide="x" size="16"></i>';
+
+            item.appendChild(img);
+            item.appendChild(info);
+            item.appendChild(btn);
+            container.appendChild(item);
+        });
     }
 
     if (window.lucide) lucide.createIcons();
@@ -487,11 +552,16 @@ function entrarNoUniverso() {
     splash.classList.add('hidden');
 }
         // --- CONFIGURAÇÃO DAS ESTRELAS DE FUNDO ---
-if (window.particlesJS) {
-    particlesJS("particles-js", {
+function iniciarParticulas() {
+  if (!window.particlesJS) return;
+  let corParticulas = '#d4af37';
+  try {
+    corParticulas = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#d4af37';
+  } catch (e) { /* usa o padrao */ }
+  particlesJS("particles-js", {
         "particles": {
             "number": { "value": 50, "density": { "enable": true, "value_area": 800 } },
-            "color": { "value": "#d4af37" },
+            "color": { "value": corParticulas },
             "shape": { "type": "circle" },
             "opacity": { "value": 0.4, "random": true, "anim": { "enable": true, "speed": 0.5, "opacity_min": 0.1, "sync": false } },
             "size": { "value": 2, "random": true, "anim": { "enable": true, "speed": 2, "size_min": 0.1, "sync": false } },
@@ -506,4 +576,11 @@ if (window.particlesJS) {
         "retina_detect": true
     });
 }
+
+/* a cor das particulas acompanha o tema escolhido pelo leitor */
+document.addEventListener('nexora:tema', () => {
+    const p = document.getElementById('particles-js');
+    if (p) p.style.display = '';
+    iniciarParticulas();
+});
     

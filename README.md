@@ -4,16 +4,19 @@ Onde ter poder significa carregar um peso. Um universo onde os heróis não são
 ## Estrutura
 
 ```
-index.html        → Redirecionamento para /index/ (mantém o GitHub Pages na raiz)
-index/index.html  → O site completo (todas as telas em página única)
-css/style.css     → Todo o estilo do site
-js/dados.js       → Dados centralizados (personagens, estatísticas, criador)
-js/script.js      → Lógica do site (navegação, modais, favoritos, cookies, swipe do hero)
-js/auth.js        → Área de conta (login/cadastro) e favoritos na nuvem
-js/config.js      → Chaves do Supabase (você preenche aqui)
-js/splash.js      → Tela de abertura cinematográfica
-supabase.sql      → Estrutura do banco (tabelas de favoritos e perfis + segurança)
-*.jpg / *.png     → Imagens (ficam na raiz do repositório)
+index.html                  → Redirecionamento para /index/ (mantém o GitHub Pages na raiz)
+index/index.html            → O site completo (todas as telas em página única)
+css/style.css               → Todo o estilo do site (inclui os temas)
+js/dados.js                 → Dados centralizados (personagens, estatísticas, criador)
+js/script.js                → Lógica do site (navegação, modais, favoritos, cookies, swipe do hero)
+js/auth.js                  → Área de conta (login/cadastro), recuperação de senha e favoritos na nuvem
+js/tema.js                  → Temas da interface (imersivo / leitor / sepia)
+js/config.js                → Chaves do Supabase + o endereço do site (siteUrl)
+js/splash.js                → Tela de abertura cinematográfica
+supabase.sql                → Estrutura do banco (todas as tabelas + segurança)
+.github/workflows/          → Keep-alive do Supabase e backup do banco
+*.webp                      → Imagens otimizadas (ficam na raiz do repositório)
+ideias/                     → Referências de design (21st.dev) — não são usadas pelo site
 ```
 
 ## Onde editar
@@ -36,6 +39,28 @@ A navegação (barra lateral no desktop, menu no mobile) tem estas abas:
 | Biblioteca | `#page-library` | Leituras, Histórico e Favoritos |
 | **Minha Conta** | `#page-conta` | Login, cadastro, nome de exibição e os favoritos do leitor |
 | Sobre | `#page-about` | Informações do projeto |
+
+## Temas da interface
+
+O leitor escolhe como o site aparece. O botão circular fica **no topo da barra lateral**
+(entre o logo e a navegação), há um atalho **no menu do celular** e um seletor com as
+três opções na aba **Minha Conta**.
+
+| Tema | Como é |
+|---|---|
+| **Imersivo** | Roxo e dourado, brilhos, partículas de fundo (padrão) |
+| **Leitor** | Preto e branco, sem brilho, sem partículas, tipografia serifada para leitura |
+| **Sépia** | Leitura clássica de livro |
+
+O tema fica salvo em dois lugares: no `localStorage` (aplica na hora) e na tabela
+`perfis` do Supabase (coluna `tema`), então ele acompanha o leitor entre dispositivos.
+Quem não tem conta continua com o tema salvo no próprio navegador.
+
+**Como o tema funciona por baixo dos panos:** tudo no site é dirigido por variáveis CSS
+definidas em `:root` (`--accent`, `--accent-glow`, `--accent-2`, `--bg-color`…). Trocar de
+tema é só sobrescrever essas variáveis em `[data-theme="leitor"]` e afins — nenhum
+JavaScript por tela. Para criar um novo tema, copie um bloco desses e acrescente a
+variável em `:root`.
 
 ## Hero com swipe
 
@@ -72,6 +97,10 @@ No projeto, abra **SQL Editor → New query**, cole o conteúdo inteiro de `supa
 Ele cria duas tabelas: `favoritos` (com as políticas de segurança/RLS que garantem que cada leitor
 só veja os favoritos dele) e `perfis` (o **nome de exibição** escolhido por cada leitor).
 
+O `supabase.sql` também cria as tabelas `progresso` e `historico_leitura` (para guardar
+onde o leitor parou), o catálogo `personagens` (somente leitura) e a coluna `tema` em
+`perfis`. Tudo é idempotente: pode rodar de novo sem quebrar nada.
+
 > **Rodou uma versão antiga do script?** O `GRANT` das tabelas fica no fim do arquivo — sem ele o
 > site avisa `permission denied for table favoritos`. Se for o caso, rode só este bloco:
 >
@@ -97,9 +126,14 @@ Abra `js/config.js` e troque os dois valores:
 ```js
 window.SUPABASE_CONFIG = {
     url: "https://abcdefghijklm.supabase.co",
-    anonKey: "eyJhbGciOi..."
+    anonKey: "eyJhbGciOi...",
+    siteUrl: "https://viryanxy-source.github.io/nexora/"
 };
 ```
+
+O `siteUrl` é o endereço do site no Supabase. É ele que faz o e-mail de confirmação e o
+link de recuperação de senha voltarem para o site certo — se estiver vazio ou errado, o
+leitor cai num `localhost` e não consegue entrar. Troque pelo seu domínio quando tiver.
 
 Salve, publique, e pronto.
 
@@ -114,23 +148,24 @@ mesmo lugar — as chaves já ficam no repositório, e nenhum outro passo é nec
 Em **Authentication → URL Configuration**:
 
 - **Site URL:** `https://viryanxy-source.github.io/nexora/`
-- **Redirect URLs:** acrescente a mesma URL e, se um dia houver domínio próprio,
+- **Redirect URLs:** acrescente a mesma URL, a versão com subpasta
+  `https://viryanxy-source.github.io/nexora/index/` e, se um dia houver domínio próprio,
   `https://seudominio.com.br/`
 
-Isso importa para o e-mail de confirmação: sem isso o link leva o leitor para um
-`localhost` e ele não consegue voltar ao site.
+Isso importa para o e-mail de confirmação e para o link de recuperação de senha: sem isso
+o link leva o leitor para um `localhost` e ele não consegue voltar ao site. O mesmo
+endereço precisa estar no `siteUrl` do `js/config.js`.
 
-### Passo 6 — (opcional) confirmar e-mail
+### Passo 6 — confirmar e-mail
 
-Por padrão o Supabase pede confirmação de e-mail no cadastro. **No plano grátis isso trava o
-site**: o SMTP nativo do Supabase manda pouquíssimos e-mails por hora, e o próprio cadastro passa a
-responder *"email rate limit exceeded"*. Para o cadastro funcionar de imediato:
+A confirmação de e-mail está **ligada** no projeto (Authentication → Sign In / Providers →
+Email → "Confirm email"), com um SMTP próprio do Brevo apontado para o projeto. Isso
+significa que um cadastro novo só entra depois de confirmar o e-mail — e o e-mail só sai
+se a chave SMTP do Brevo estiver correta (veja **E-mail, confirmação de conta e recuperação
+de senha**).
 
-**Authentication → Sign In / Providers → Email** → desmarque **"Confirm email"**.
-
-Aí o cadastro libera a sessão na hora e nenhum e-mail é enviado. Se um dia você quiser voltar a
-exigir confirmação, o caminho é configurar um **SMTP próprio** (o **Site URL** precisa apontar
-para o site, como no Passo 5).
+Se você ainda não tiver o SMTP resolvido, **desmarque "Confirm email"** por enquanto: o
+cadastro volta a liberar a sessão na hora e nenhum e-mail é enviado.
 
 ### Nome de exibição
 
@@ -178,6 +213,95 @@ movir o conteúdo de `index/index.html` para a raiz e ajustar os caminhos de
 
 ## Imagens
 
-As imagens continuam na raiz do repositório. Por isso, dentro de `js/` e `css/` elas são
-referenciadas com `../` na frente — por exemplo `url('../mare.jpg')` no CSS e
-`imagem: "../mare.jpg"` em `js/dados.js`.
+As imagens continuam na raiz do repositório, agora em **WebP** (com o canal alpha
+preservado nos fundos, que são transparentes). Por isso, dentro de `js/` e `css/` elas são
+referenciadas com `../` na frente — por exemplo `url('../mare-43.webp')` no CSS e
+`imagem: "../mare-43.webp"` em `js/dados.js`.
+
+Os arquivos foram convertidos para o tamanho real de exibição (o maior uso de um fundo
+é um card de 615×310 px) e ficaram **97% mais leves**: a pasta de imagens do repositório
+caiu de 29,7 MB para 815 KB, e a aba Jornada passou a pesar ~0,36 MB por visita em vez de
+28,5 MB. Há também versões pequenas (`*-thumb.webp`, 160×160) para a lista de favoritos.
+
+Se for trocar as imagens por outras no futuro, exporte em **WebP**, no tamanho da maior
+tela em que a imagem aparece, e mantenha o alpha nos fundos.
+
+## Backup e keep-alive (GitHub Actions)
+
+Duas rotinas em `.github/workflows/` cuidam do que o plano grátis do Supabase não dá:
+
+- **`keep-alive.yml`** — a cada 3 dias faz uma consulta leve no banco. O plano grátis
+  pausa projetos sem atividade por 7 dias, e um site de leitura passa semanas sem
+  ninguém entrar na conta.
+- **`backup.yml`** — todo dia roda um `pg_dump` e guarda o arquivo como artifact do
+  GitHub (30 dias de retenção). Para o backup funcionar, crie o segredo
+  `SUPABASE_DB_URL` em **Settings → Secrets → Actions**, com a URL de conexão do banco:
+  `postgresql://postgres.REFERENCIA:SENHA@aws-0-REGIAO.pooler.supabase.com:6543/postgres`
+  (a URL e a senha ficam em **Supabase → Project Settings → Database**). Sem o segredo, a
+  rotina apenas avisa e sai — não dá erro.
+
+## E-mail, confirmação de conta e recuperação de senha
+
+### O que já está pronto no site
+
+- O botão **"Esqueci minha senha"** existe no modal de login e na aba **Minha Conta**.
+- Ao pedir a recuperação, o site envia o link do Supabase para o e-mail informado e
+  mostra *"Enviamos o link de recuperacao para ..."*.
+- Ao voltar pelo link, o site abre o modal **"Nova senha"** e o leitor grava a senha nova
+  sem precisar sair e entrar de novo.
+- O botão **"Confirm email"** do painel do Supabase está **ligado**: quem se cadastra
+  agora precisa confirmar o e-mail antes de entrar.
+
+Tudo isso depende do SMTP. Sem servidor de e-mail configurado, o Supabase não sai nenhum
+e-mail e o link de recuperação nunca chega.
+
+### SMTP do Brevo (até 300 e-mails/dia no plano grátis)
+
+O projeto já está com o SMTP do Brevo apontado em **Authentication → SMTP** (host
+`smtp-relay.brevo.com`, porta `587`, remetente `viryanxy@gmail.com`, nome do remetente
+"Nexora") e a chave SMTP também já está lá. **Falta só uma trava no Brevo**, e é ela que
+impede qualquer e-mail de sair.
+
+#### A trava: "Activate for SMTP keys"
+
+No Brevo, **Settings (engrenagem) → SMTP & API → aba SMTP**, existe a opção
+**"Activate for SMTP keys"**. Ligada, ela restringe a chave SMTP somente aos IPs
+listados em **Security → Authorized IPs**. O IP do relay do Supabase não está nessa
+lista, então todo envio morre com `525 5.7.1 Unauthorized IP address` e o Supabase
+responde *500 "Error sending confirmation email"*.
+
+Por padrão o Brevo **não** bloqueia IPs desconhecidos — essa trava foi ativada na conta.
+A correção é desligá-la em **Settings → Security → Authorized IPs** (a restrição das
+chaves de API é separada, pode ficar como está). Só vale ligar de volta se você tiver
+um servidor de e-mail com IP fixo — no caso do Supabase os IPs não são estáveis, então
+ela deve ficar desligada.
+
+#### Checklist no painel do Brevo
+
+1. **Senders, Domains & Dedicated IPs** → confirme que `viryanxy@gmail.com` está
+   verificado. Sem isso o e-mail sai como spam ou é recusado.
+2. **Settings → SMTP & API → SMTP** → copie a chave atual (começa com `xsmtpsib-`) e
+   confira que está **toda minúscula**: uma letra maiúscula no começo faz o Brevo
+   responder `535 Authentication failed`.
+3. **Settings → Security → Authorized IPs** → desligue **"Activate for SMTP keys"**.
+4. No Supabase, **Authentication → SMTP → SMTP Password** → cole a chave e salve.
+5. Teste em **Authentication → SMTP → Send test email**.
+
+### Se o SMTP ainda não estiver pronto
+
+Com o SMTP quebrado, um cadastro novo cria a conta mas **não consegue confirmar o e-mail**
+(e o link de recuperação não sai). As contas já existentes continuam entrando normalmente.
+Para destravar o cadastro enquanto isso, em **Authentication → Sign In / Providers →
+Email**, desmarque **"Confirm email"**: o cadastro libera a sessão na hora e nenhum e-mail
+passa a ser necessário.
+
+## Segurança
+
+- A lista de favoritos é montada com `createElement` + `textContent`, sem `innerHTML` com
+  dado do usuário, e o botão de remover usa delegação de eventos (sem `onclick` inline).
+  Antes, um nome de favorito malicioso virava HTML na conta de quem o criou.
+- As políticas de RLS do `supabase.sql` garantem que cada leitor só lê e escreve os
+  próprios registros, e o papel `anon` (visitante sem sessão) não tem mais permissão
+  sobre as tabelas de usuário.
+- A **service_role key** nunca vai para o navegador. Quem protege os dados são as
+  políticas de RLS, não a chave pública.

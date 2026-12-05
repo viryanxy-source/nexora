@@ -75,7 +75,7 @@ const Auth = (() => {
             notificar();
         }).catch(err => console.warn('[Nexora] sessão:', err));
 
-        client.auth.onAuthStateChange((_event, newSession) => {
+        client.auth.onAuthStateChange((event, newSession) => {
             const entrou = !session && newSession;
             const saiu = session && !newSession;
             session = newSession;
@@ -87,6 +87,10 @@ const Auth = (() => {
                 setTimeout(carregarPerfil, 0);
             }
             if (saiu) { Favoritos.list(); perfil = null; }
+            /* o leitor chegou pelo link de recuperacao de senha */
+            if (event === 'PASSWORD_RECOVERY') {
+                window.dispatchEvent(new CustomEvent('nexora:recuperar-senha'));
+            }
             notificar();
         });
     }
@@ -155,6 +159,26 @@ const Auth = (() => {
         if (error) throw traduzirErro(error);
     }
 
+    /* Envia o link de recuperacao de senha. O destino e o siteUrl do
+       projeto (Authentication > URL Configuration): se o leitor voltar
+       pelo link, a pagina abre ja com a sessao de recuperacao. */
+    async function recuperarSenha(email) {
+        await esperarCliente();
+        const cfg = window.SUPABASE_CONFIG || {};
+        const redirectTo = cfg.siteUrl || (window.location.origin + '/');
+        const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw traduzirErro(error);
+        return true;
+    }
+
+    /* Troca a senha depois que o leitor chegou pelo link de recuperacao. */
+    async function definirNovaSenha(senha) {
+        await esperarCliente();
+        const { error } = await client.auth.updateUser({ password: senha });
+        if (error) throw traduzirErro(error);
+        return true;
+    }
+
     function traduzirErro(error) {
         const msg = (error && error.message) || 'Não foi possível concluir.';
         if (/Invalid login credentials/i.test(msg)) return new Error('E-mail ou senha incorretos.');
@@ -179,7 +203,7 @@ const Auth = (() => {
 
         const { data, error } = await client
             .from('perfis')
-            .select('id, nome')
+            .select('id, nome, tema')
             .eq('id', user.id)
             .maybeSingle();
 
@@ -190,6 +214,11 @@ const Auth = (() => {
 
         if (data) {
             perfil = data;
+            /* o tema salvo na conta vale mais que o do navegador:
+               assim o leitor encontra a interface como deixou em outro dispositivo */
+            if (data.tema && window.Tema && typeof window.Tema.aplicarDaConta === 'function') {
+                window.Tema.aplicarDaConta(data.tema);
+            }
         } else {
             perfil = await salvarNome(nomePadrao(), true);
         }
@@ -204,8 +233,8 @@ const Auth = (() => {
 
         const { data, error } = await client
             .from('perfis')
-            .upsert({ id: user.id, nome: limpo }, { onConflict: 'id' })
-            .select('id, nome')
+            .upsert({ id: user.id, nome: limpo, tema: temaAtual() }, { onConflict: 'id' })
+            .select('id, nome, tema')
             .single();
 
         if (error) {
@@ -223,9 +252,34 @@ const Auth = (() => {
         return perfil;
     }
 
+    /* O tema escolhido pelo leitor tambem fica na conta (tabela perfis). */
+    async function salvarTema(tema) {
+        if (!client || !user) return null;
+        const { data, error } = await client
+            .from('perfis')
+            .upsert({ id: user.id, nome: (perfil && perfil.nome) || '', tema: tema || 'imersivo' }, { onConflict: 'id' })
+            .select('id, nome, tema')
+            .single();
+        if (error) {
+            console.warn('[Nexora] salvar tema:', error.message);
+            return null;
+        }
+        perfil = data;
+        return perfil;
+    }
+
+    /* tema atual, sem depender da ordem de carregamento do tema.js */
+    function temaAtual() {
+        try {
+            if (window.Tema && typeof window.Tema.atualTema === 'function') return window.Tema.atualTema();
+        } catch (e) { /* ignora */ }
+        return 'imersivo';
+    }
+
     const Perfil = {
         carregar: carregarPerfil,
-        salvar: salvarNome
+        salvar: salvarNome,
+        salvarTema: salvarTema
     };
 
     /* ---------- favoritos ---------- */
@@ -322,7 +376,7 @@ const Auth = (() => {
         }
     };
 
-    return { init, isConfigured, isLogged, currentUser, nomeExibido, inicial, entrar, cadastrar, sair, onChange, Perfil, Favoritos };
+    return { init, isConfigured, isLogged, currentUser, nomeExibido, inicial, entrar, cadastrar, sair, recuperarSenha, definirNovaSenha, onChange, Perfil, Favoritos };
 })();
 
 /* ============================================
@@ -452,6 +506,24 @@ const ContaUI = (() => {
             }
         }
 
+        /* "Esqueci minha senha": envia o link de recuperacao. */
+        async function pedirRecuperacao() {
+            if (modo === 'signup') trocarModo('login');
+            const campo = el('auth-email');
+            const email = ((campo && campo.value) || '').trim();
+            if (!email) {
+                mensagem('Digite seu e-mail para enviarmos o link de recuperacao.', 'erro');
+                if (campo) campo.focus();
+                return;
+            }
+            try {
+                await Auth.recuperarSenha(email);
+                mensagem('Enviamos o link de recuperacao para ' + email + '.', 'ok');
+            } catch (err) {
+                mensagem(err.message || 'Nao foi possivel enviar o e-mail.', 'erro');
+            }
+        }
+
         async function sair() {
             try {
                 await Auth.sair();
@@ -492,6 +564,8 @@ const ContaUI = (() => {
             }
             const form = el('auth-form');
             if (form) form.addEventListener('submit', enviar);
+            const esqueci = el('auth-esqueci');
+            if (esqueci) esqueci.addEventListener('click', pedirRecuperacao);
             const logout = el('auth-logout');
             if (logout) logout.addEventListener('click', sair);
             const formPerfil = el('perfil-form');
@@ -554,10 +628,46 @@ const ContaUI = (() => {
     return { init, abrir };
 })();
 
+/* ============================================
+   MODAL DE NOVA SENHA
+   Abre quando o leitor chega pelo link de recuperacao.
+   ============================================ */
+
+async function salvarNovaSenha(evento) {
+    evento.preventDefault();
+    const input = document.getElementById('nova-senha-input');
+    const box = document.getElementById('nova-senha-message');
+    const avisar = (texto, tipo) => {
+        if (!box) return;
+        box.textContent = texto || '';
+        box.className = 'auth-message' + (texto ? ' visivel ' + (tipo || 'erro') : '');
+    };
+    const senha = ((input && input.value) || '').trim();
+    if (senha.length < 6) {
+        avisar('A senha precisa ter pelo menos 6 caracteres.', 'erro');
+        return;
+    }
+    try {
+        await Auth.definirNovaSenha(senha);
+        avisar('Senha trocada! Ja pode entrar com a nova senha.', 'ok');
+        if (input) input.value = '';
+        setTimeout(() => { if (typeof closeModalBtn === 'function') closeModalBtn('modal-nova-senha'); }, 1800);
+    } catch (err) {
+        avisar(err.message || 'Nao foi possivel trocar a senha.', 'erro');
+    }
+}
+
+window.addEventListener('nexora:recuperar-senha', () => {
+    if (typeof openModal === 'function') openModal('modal-nova-senha');
+    if (window.lucide) lucide.createIcons();
+});
+
 // ============================================
 // BOOT
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
     Auth.init();
     ContaUI.init();
+    const formNova = document.getElementById('nova-senha-form');
+    if (formNova) formNova.addEventListener('submit', salvarNovaSenha);
 });
