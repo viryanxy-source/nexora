@@ -257,17 +257,35 @@ e-mail e o link de recuperação nunca chega.
 
 ### SMTP do Brevo (até 300 e-mails/dia no plano grátis)
 
-O projeto está com o SMTP do Brevo apontado em **Authentication → SMTP** (host
+O projeto já está com o SMTP do Brevo apontado em **Authentication → SMTP** (host
 `smtp-relay.brevo.com`, porta `587`, remetente `viryanxy@gmail.com`, nome do remetente
-"Nexora"). O que falta é a **chave SMTP em si**:
+"Nexora") e a chave SMTP também já está lá. **Falta só uma trava no Brevo**, e é ela que
+impede qualquer e-mail de sair.
 
-1. No Brevo, abra **Senders & Domains** e confirme que `viryanxy@gmail.com` está
-   verificado — sem isso o e-mail sai como spam ou é recusado.
-2. No Brevo, abra **SMTP & API** e copie a **chave SMTP atual** (a que começa com
-   `xsmtpsib-`).
-3. No Supabase, cole essa chave em **Authentication → SMTP → SMTP Password** e salve.
+#### A trava: "Activate for SMTP keys"
 
-Depois disso, teste em **Authentication → SMTP → Send test email**.
+No Brevo, **Settings (engrenagem) → SMTP & API → aba SMTP**, existe a opção
+**"Activate for SMTP keys"**. Ligada, ela restringe a chave SMTP somente aos IPs
+listados em **Security → Authorized IPs**. O IP do relay do Supabase não está nessa
+lista, então todo envio morre com `525 5.7.1 Unauthorized IP address` e o Supabase
+responde *500 "Error sending confirmation email"*.
+
+Por padrão o Brevo **não** bloqueia IPs desconhecidos — essa trava foi ativada na conta.
+A correção é desligá-la em **Settings → Security → Authorized IPs** (a restrição das
+chaves de API é separada, pode ficar como está). Só vale ligar de volta se você tiver
+um servidor de e-mail com IP fixo — no caso do Supabase os IPs não são estáveis, então
+ela deve ficar desligada.
+
+#### Checklist no painel do Brevo
+
+1. **Senders, Domains & Dedicated IPs** → confirme que `viryanxy@gmail.com` está
+   verificado. Sem isso o e-mail sai como spam ou é recusado.
+2. **Settings → SMTP & API → SMTP** → copie a chave atual (começa com `xsmtpsib-`) e
+   confira que está **toda minúscula**: uma letra maiúscula no começo faz o Brevo
+   responder `535 Authentication failed`.
+3. **Settings → Security → Authorized IPs** → desligue **"Activate for SMTP keys"**.
+4. No Supabase, **Authentication → SMTP → SMTP Password** → cole a chave e salve.
+5. Teste em **Authentication → SMTP → Send test email**.
 
 ### Se o SMTP ainda não estiver pronto
 
