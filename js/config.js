@@ -19,5 +19,8 @@
    variável léxica e NÃO vira propriedade do window — o auth.js não acharia. */
 window.SUPABASE_CONFIG = {
     url: "https://luuwxjxwwkgbunfxqxiy.supabase.co",
-    anonKey: "sb_publishable_54UJHEk3mEuH2ipN2qqGfA_njYL5v0G"
+    anonKey: "sb_publishable_54UJHEk3mEuH2ipN2qqGfA_njYL5v0G",
+    /* Endereco do site no Supabase (Authentication > URL Configuration).
+       E o destino dos e-mails de confirmacao e de recuperacao de senha. */
+    siteUrl: "https://viryanxy-source.github.io/nexora/"
 };

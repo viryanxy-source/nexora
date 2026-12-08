@@ -1,0 +1,55 @@
+name: Backup do banco
+
+# O plano gratis do Supabase nao tem backup automatico. Esta rotina salva
+# um dump logico todo dia e guarda o arquivo como artifact do GitHub
+# (30 dias de retencao).
+#
+# O dump usa a Management API (POST /database/query) em vez de pg_dump: o
+# pooler deste projeto nao resolve o tenant pela convencao usual e o host
+# direto do Postgres so responde em IPv6. O schema vem do proprio repo
+# (supabase.sql), entao o artifact e um arquivo de restauracao completo.
+
+on:
+  schedule:
+    - cron: "41 2 * * *"   # todo dia as 02:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Dump do banco
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a configuracao
+        env:
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+        run: |
+          if [ -z "$SUPABASE_PAT" ]; then
+            echo "::notice::Segredo SUPABASE_PAT nao configurado - backup ignorado."
+            echo "::notice::Crie em Settings > Secrets > Actions (ver README)."
+            exit 0
+          fi
+
+      - name: Dump dos dados
+        env:
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+          SUPABASE_PROJECT_REF: luuwxjxwwkgbunfxqxiy
+        run: |
+          set -euo pipefail
+          python3 scripts/backup_dump.py > dump_dados.sql
+          { echo "-- BACKUP COMPLETO DO NEXORA (schema + dados)";
+            cat supabase.sql dump_dados.sql; } > backup.sql
+          gzip -9 backup.sql
+          echo "Arquivo: $(du -h backup.sql.gz | cut -f1)"
+          head -c 200 backup.sql
+
+      - name: Guardar o arquivo
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-nexora-${{ github.run_number }}
+          path: backup.sql.gz
+          retention-days: 30
