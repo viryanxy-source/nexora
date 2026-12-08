@@ -45,7 +45,7 @@ jobs:
             cat supabase.sql dump_dados.sql; } > backup.sql
           gzip -9 backup.sql
           echo "Arquivo: $(du -h backup.sql.gz | cut -f1)"
-          head -c 200 backup.sql
+          gzip -dc backup.sql.gz | head -c 200
 
       - name: Guardar o arquivo
         uses: actions/upload-artifact@v4
