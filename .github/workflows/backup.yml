@@ -1,9 +1,13 @@
 name: Backup do banco
 
-# O plano gratis do Supabase nao tem backup automatico. Esta rotina
-# roda um pg_dump diario e guarda o arquivo como artifact do GitHub
-# (90 dias por padrao, 30 aqui). Para guardar por mais tempo, veja o
-# README: da para mandar o dump para um repositorio privado.
+# O plano gratis do Supabase nao tem backup automatico. Esta rotina salva
+# um dump logico todo dia e guarda o arquivo como artifact do GitHub
+# (30 dias de retencao).
+#
+# O dump usa a Management API (POST /database/query) em vez de pg_dump: o
+# pooler deste projeto nao resolve o tenant pela convencao usual e o host
+# direto do Postgres so responde em IPv6. O schema vem do proprio repo
+# (supabase.sql), entao o artifact e um arquivo de restauracao completo.
 
 on:
   schedule:
@@ -22,28 +26,30 @@ jobs:
 
       - name: Conferir a configuracao
         env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
         run: |
-          if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "::notice::Segredo SUPABASE_DB_URL nao configurado — backup ignorado."
-            echo "::notice::Crie o segredo em Settings > Secrets > Actions (ver README)."
+          if [ -z "$SUPABASE_PAT" ]; then
+            echo "::notice::Segredo SUPABASE_PAT nao configurado - backup ignorado."
+            echo "::notice::Crie em Settings > Secrets > Actions (ver README)."
             exit 0
           fi
 
-      - name: Dump do Postgres
+      - name: Dump dos dados
         env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          PGCONNECT_TIMEOUT: "20"
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+          SUPABASE_PROJECT_REF: luuwxjxwwkgbunfxqxiy
         run: |
           set -euo pipefail
-          pg_dump --dbname="$SUPABASE_DB_URL" --no-owner --no-privileges --format=plain > dump.sql
-          gzip -9 dump.sql
-          echo "Dump gerado: $(du -h dump.sql.gz | cut -f1)"
-          head -c 200 dump.sql
+          python3 scripts/backup_dump.py > dump_dados.sql
+          { echo "-- BACKUP COMPLETO DO NEXORA (schema + dados)";
+            cat supabase.sql dump_dados.sql; } > backup.sql
+          gzip -9 backup.sql
+          echo "Arquivo: $(du -h backup.sql.gz | cut -f1)"
+          head -c 200 backup.sql
 
       - name: Guardar o arquivo
         uses: actions/upload-artifact@v4
         with:
           name: backup-nexora-${{ github.run_number }}
-          path: dump.sql.gz
+          path: backup.sql.gz
           retention-days: 30

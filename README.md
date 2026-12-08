@@ -233,12 +233,20 @@ Duas rotinas em `.github/workflows/` cuidam do que o plano grátis do Supabase n
 - **`keep-alive.yml`** — a cada 3 dias faz uma consulta leve no banco. O plano grátis
   pausa projetos sem atividade por 7 dias, e um site de leitura passa semanas sem
   ninguém entrar na conta.
-- **`backup.yml`** — todo dia roda um `pg_dump` e guarda o arquivo como artifact do
-  GitHub (30 dias de retenção). Para o backup funcionar, crie o segredo
-  `SUPABASE_DB_URL` em **Settings → Secrets → Actions**, com a URL de conexão do banco:
-  `postgresql://postgres.REFERENCIA:SENHA@aws-0-REGIAO.pooler.supabase.com:6543/postgres`
-  (a URL e a senha ficam em **Supabase → Project Settings → Database**). Sem o segredo, a
-  rotina apenas avisa e sai — não dá erro.
+- **`backup.yml`** — todo dia salva um **dump lógico** do banco (schema + dados das 5
+  tabelas + a lista de contas) e guarda o arquivo como artifact do GitHub (30 dias de
+  retenção). Para o backup funcionar, crie o segredo `SUPABASE_PAT` em
+  **Settings → Secrets → Actions**, com um Personal Access Token do Supabase (começa com
+  `sbp_`) que tenha acesso a este projeto. Sem o segredo, a rotina apenas avisa e sai —
+  não dá erro.
+
+  O dump sai pela Management API (`POST /database/query`) em vez de `pg_dump`, porque o
+  pooler deste projeto não resolve o tenant pela convenção usual e o host direto do
+  Postgres só responde em IPv6. O schema vem do próprio `supabase.sql` do repo, então o
+  artifact é um arquivo de restauração completo: `psql -f backup.sql`.
+
+  Dica: use um PAT **escopado só neste projeto** — ele fica guardado nos segredos do repo
+  e roda todo dia sem fazer mais nada.
 
 ## E-mail, confirmação de conta e recuperação de senha
 
