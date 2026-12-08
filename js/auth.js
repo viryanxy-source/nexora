@@ -162,6 +162,14 @@ const Auth = (() => {
         if (/Password should be at least/i.test(msg)) return new Error('A senha precisa ter pelo menos 6 caracteres.');
         if (/Email not confirmed/i.test(msg)) return new Error('Confirme seu e-mail antes de entrar.');
         if (/rate limit/i.test(msg)) return new Error('Muitas tentativas. Aguarde um instante.');
+        /* o Supabase responde 'For security purposes, you can only request this
+           after N seconds' quando o leitor pede e-mail demais em pouco tempo */
+        if (/only request this after|security purposes|over_email_send_rate_limit/i.test(msg)) {
+            return new Error('Voce pediu muitos e-mails. Tente de novo em alguns minutos.');
+        }
+        if (/Error sending (confirmation|recovery|email)/i.test(msg)) {
+            return new Error('Nao consegui enviar o e-mail agora. Tente de novo em instantes.');
+        }
         if (/fetch|network/i.test(msg)) return new Error('Sem conexão com o servidor.');
         return new Error(msg);
     }
