@@ -585,7 +585,7 @@ const ContaUI = (() => {
     }
 
     const modal = criarConta({ prefixo: '', rootId: 'modal-conta', fecharModal: true });
-    const pagina = criarConta({ prefixo: 'conta-', rootId: 'page-conta', fecharModal: false, favoritosId: 'conta-favoritos-card', layoutId: 'conta-layout' });
+    const pagina = criarConta({ prefixo: 'conta-', rootId: 'page-conta', fecharModal: false });
 
     function atualizarBotaoTopo() {
         const logado = Auth.isLogged();
@@ -626,7 +626,6 @@ const ContaUI = (() => {
             pagina.atualizarEstado();
             if (typeof renderizarFavoritos === 'function') {
                 renderizarFavoritos();
-                renderizarFavoritos('conta-favoritos-container');
             }
         });
 
