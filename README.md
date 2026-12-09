@@ -34,7 +34,6 @@ A navegação (barra lateral no desktop, menu no mobile) tem estas abas:
 |---|---|---|
 | Início | `index/index.html` → `#page-home` | Hero com swipe + estatísticas |
 | Jornada | `#page-history` | Livros, Cronologia, **Próximo Lançamento** e a seção **A Lore** (Personagens, Armas, Facções) |
-| A Lore | `#page-lore` | Personagens, Armas, Facções |
 | O Criador | `#page-creator` | Dados do autor |
 | Biblioteca | `#page-library` | Leituras, Histórico e Favoritos |
 | **Minha Conta** | `#page-conta` | Um card único no estilo Marvel: login, cadastro e nome de exibição |
@@ -78,10 +77,10 @@ e some quando você sai da aba Início. Para passar de slide:
 
 ## Área de login (Supabase)
 
-O login aparece em **dois lugares**: no botão de conta do topo de cada tela (que abre um modal) e
-na aba **"Minha Conta"** da navegação (página completa, com login, cadastro e os favoritos do
-leitor). As duas telas usam a mesma lógica (`js/auth.js`), então configurando uma vez as duas
-funcionam.
+O login aparece em **dois lugares**: no botão de conta da barra lateral (ou do menu do celular,
+que abre um modal) e na aba **"Minha Conta"** da navegação (página completa, com login, cadastro
+e nome de exibição). As duas telas usam a mesma lógica (`js/auth.js`), então configurando uma vez as
+duas funcionam. Os **favoritos** ficam só na aba **Biblioteca**.
 
 A área de conta é opcional. **Sem configurar nada, o site continua funcionando como antes** — os
 favoritos ficam salvos no navegador (localStorage). Configurando, eles passam a ficar na nuvem e
@@ -227,6 +226,63 @@ caiu de 29,7 MB para 815 KB, e a aba Jornada passou a pesar ~0,36 MB por visita 
 
 Se for trocar as imagens por outras no futuro, exporte em **WebP**, no tamanho da maior
 tela em que a imagem aparece, e mantenha o alpha nos fundos.
+
+## Arte do elenco (Supabase Storage)
+
+As ilustrações grandes (render 3D, arte 2D a bico de pena, capas) **não vão para o
+repositório**. Ficam no **Storage do Supabase**, num bucket público chamado `arte`, e o
+site aponta direto para lá — o repositório GitHub continua guardando só o site.
+
+| Onde | Grátis | Limite |
+|---|---|---|
+| **Supabase Storage** | 1 GB de arquivo | 5 GB/mês de saída (egress) |
+| Cloudinary | 25 créditos/mês | 1 crédito = 1 GB de banda **ou** 1 GB de storage **ou** 1.000 transformações |
+| GitHub Pages | site ≤ 1 GB | 100 GB/mês (limite suave) |
+
+Recomendo **Supabase Storage** enquanto o acervo couber em 1 GB: é o mesmo projeto do login,
+não exige conta nova e o pipeline (`scripts/preparar_arte.py`) já sobe lá. Se a banda de saída
+começar a apertar, o Cloudinary passa a ser a saída: 25 GB/mês de banda, AVIF/WebP automático
+e resize on-the-fly — e o resto do site não muda, porque `urlImagemSegura()` já aceita
+qualquer `https://`.
+
+### Publicar uma arte nova
+
+```bash
+# o PNG/JPG original fica na sua máquina, nunca no repo
+export SUPABASE_KEY="<chave sb_secret_...>"
+python3 scripts/preparar_arte.py /caminho/da/pasta
+```
+
+O script cria o bucket se preciso, gera **3 larguras (1600 / 1200 / 900) em AVIF (q55) e
+WebP (q72)**, sobe tudo com `x-upsert` (reenviar a mesma arte substitui no lugar) e imprime um
+manifesto JSON com as URLs públicas e o tamanho de cada arquivo. Os originais **não** sobem —
+só as versões otimizadas.
+
+### Usar no site
+
+```html
+<picture>
+  <source type="image/avif"
+          srcset="https://…/arte/elenco-3d-1600.avif 1600w,
+                  https://…/arte/elenco-3d-900.avif 900w"
+          sizes="(max-width: 700px) 100vw, 1200px">
+  <img src="https://…/arte/elenco-3d-1600.webp" alt="O elenco do Nexora"
+       loading="lazy" width="1600" height="890">
+</picture>
+```
+
+O navegador pega o AVIF (menor) quando suporta e cai para o WebP nos outros.
+
+### Medidas reais (3 artes de exemplo)
+
+| Arte | Original | 1600px AVIF | 1600px WebP | 900px AVIF |
+|---|---|---|---|---|
+| Elenco 3D com moldura (PNG 2752×1536) | 551 KB | 148 KB | 202 KB | 51 KB |
+| Elenco traço 2D (JPG 2240×1120) | 758 KB | 328 KB | 503 KB | 114 KB |
+| Elenco 3D sem moldura (PNG 1774×887) | 311 KB | 185 KB | 281 KB | 72 KB |
+
+O traço 2D é o caso mais pesado: linha fina e muito detalhe não comprimem. Nesses casos,
+pense em servir o 900px na galeria e o 1600px só na página de abertura.
 
 ## Backup e keep-alive (GitHub Actions)
 
