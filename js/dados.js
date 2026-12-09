@@ -28,5 +28,31 @@ const DADOS = {
             descricao: "A personificação da realidade, tecendo os fios do destino.",
             imagem: "../ananke-43.webp"
         }
+    ],
+    /* Bestiario: as criaturas do universo em ficha rapida.
+       campos: nome, imagem, resumo, arco, mundo, perigo e a classe do
+       selo de perigo (baixo, medio, alto, critico).
+       Para adicionar uma criatura e so colocar outro objeto aqui. */
+    bestiario: [
+        {
+            id: "mare",
+            nome: "Maré",
+            imagem: "../mare-43.webp",
+            resumo: "A entidade primordial, personificação da água nos infinitos universos.",
+            arco: "Origem",
+            mundo: "Todos os universos",
+            perigo: "Absoluto",
+            classe: "critico"
+        },
+        {
+            id: "ananke",
+            nome: "Ananke",
+            imagem: "../ananke-43.webp",
+            resumo: "A personificação da realidade, tecendo os fios do destino.",
+            arco: "Origem",
+            mundo: "Todos os universos",
+            perigo: "Alto",
+            classe: "alto"
+        }
     ]
 };

@@ -90,6 +90,9 @@
                     charContainer.appendChild(card);
                 });
             }
+
+            // 5b. Renderizar o Bestiario (fichas rapidas das criaturas)
+            renderizarBestiario();
             // 6. Proteger e-mail contra spam
              const linkEmail = document.getElementById('link-email');
              if (linkEmail) {
@@ -172,7 +175,7 @@ async function toggleFavModal() {
         // ==========================================
 
         // Telas que não são abas próprias: continuam destacadas dentro da aba de origem
-        const NAV_PAI = { characters: 'lore' };
+        const NAV_PAI = { characters: 'history' };
 
         function switchPage(pageId) {
             // Esconde todas as seções
@@ -208,10 +211,8 @@ async function toggleFavModal() {
                 if (link.dataset.nav === abaAtiva) link.classList.add('active');
             });
 
-            // A aba "Minha Conta" mostra os favoritos do leitor
-            if (pageId === 'conta') {
-                renderizarFavoritos('conta-favoritos-container');
-            }
+            /* Os favoritos vivem so na aba Biblioteca: a aba Minha Conta
+               nao repete mais esse bloco. */
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (window.lucide) lucide.createIcons();
@@ -268,6 +269,65 @@ function urlImagemSegura(valor) {
     if (/^https:\/\//i.test(s)) return s.replace(/["'()\\]/g, '');
     if (/^[\w\-./]+\.(webp|png|jpe?g|gif|svg|avif)$/i.test(s)) return s.replace(/["'()\\]/g, '');
     return '';
+}
+
+/* --------------------------------------------------------------------------
+   BESTIARIO
+   As criaturas do universo em ficha rapida. Os dados vem do dados.js e
+   nada aqui monta HTML com dado do usuario: cada elemento e criado com
+   createElement + textContent.
+   -------------------------------------------------------------------------- */
+function renderizarBestiario() {
+    const container = document.getElementById('bestiario-container');
+    if (!container || !DADOS.bestiario) return;
+    container.innerHTML = '';
+    DADOS.bestiario.forEach((criatura, index) => {
+        const card = document.createElement('article');
+        card.className = 'bestiario-card animate-in';
+        card.style.animationDelay = (index * 0.1) + 's';
+
+        const img = document.createElement('img');
+        img.className = 'bestiario-img';
+        const imgUrl = urlImagemSegura(criatura.imagem);
+        if (imgUrl) img.src = imgUrl;
+        img.alt = 'Ficha de ' + (criatura.nome || 'criatura');
+        img.loading = 'lazy';
+
+        const corpo = document.createElement('div');
+        corpo.className = 'bestiario-corpo';
+
+        const topo = document.createElement('div');
+        topo.className = 'bestiario-topo';
+        const nome = document.createElement('h3');
+        nome.textContent = criatura.nome || '';
+        const perigo = document.createElement('span');
+        perigo.className = 'bestiario-perigo ' + (criatura.classe || '');
+        perigo.textContent = criatura.perigo || 'Desconhecido';
+        topo.appendChild(nome);
+        topo.appendChild(perigo);
+
+        const meta = document.createElement('div');
+        meta.className = 'bestiario-meta';
+        [['Arco', criatura.arco], ['Mundo', criatura.mundo]].forEach(function (par) {
+            if (!par[1]) return;
+            const chip = document.createElement('span');
+            chip.className = 'bestiario-chip';
+            chip.textContent = par[0] + ': ' + par[1];
+            meta.appendChild(chip);
+        });
+
+        const resumo = document.createElement('p');
+        resumo.className = 'bestiario-resumo';
+        resumo.textContent = criatura.resumo || '';
+
+        corpo.appendChild(topo);
+        corpo.appendChild(meta);
+        corpo.appendChild(resumo);
+
+        card.appendChild(img);
+        card.appendChild(corpo);
+        container.appendChild(card);
+    });
 }
 
 async function renderizarFavoritos(containerId) {
@@ -341,7 +401,6 @@ async function renderizarFavoritos(containerId) {
 async function removerFavorito(id) {
     await Auth.Favoritos.remove(id);
     renderizarFavoritos();
-    renderizarFavoritos('conta-favoritos-container');
 }
         
         // Fechar menu ao clicar fora

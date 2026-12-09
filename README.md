@@ -33,18 +33,20 @@ A navegação (barra lateral no desktop, menu no mobile) tem estas abas:
 | Aba | Onde fica | Observação |
 |---|---|---|
 | Início | `index/index.html` → `#page-home` | Hero com swipe + estatísticas |
-| Jornada | `#page-history` | Livros, Cronologia e o bloco **Próximo Lançamento** |
+| Jornada | `#page-history` | Livros, Cronologia, **Próximo Lançamento** e a seção **A Lore** (Personagens, Armas, Facções) |
 | A Lore | `#page-lore` | Personagens, Armas, Facções |
 | O Criador | `#page-creator` | Dados do autor |
 | Biblioteca | `#page-library` | Leituras, Histórico e Favoritos |
-| **Minha Conta** | `#page-conta` | Login, cadastro, nome de exibição e os favoritos do leitor |
+| **Minha Conta** | `#page-conta` | Um card único no estilo Marvel: login, cadastro e nome de exibição |
+| **Bestiário** | `#page-bestiario` | Catálogo de criaturas em ficha rápida (nome, imagem, arco, mundo, perigo, resumo) |
+| **Settings** | `#page-settings` | Só o seletor de tema (Imersivo, Leitor, Sépia) |
 | Sobre | `#page-about` | Informações do projeto |
 
 ## Temas da interface
 
 O leitor escolhe como o site aparece. O botão circular fica **no topo da barra lateral**
 (entre o logo e a navegação), há um atalho **no menu do celular** e um seletor com as
-três opções na aba **Minha Conta**.
+três opções na aba **Settings**.
 
 | Tema | Como é |
 |---|---|

@@ -1165,3 +1165,132 @@ input:disabled + .toggle-slider {
         scroll-behavior: auto !important;
     }
 }
+
+/* ============================================================
+   CARD GIGANTE DA CONTA (estilo Marvel)
+   ============================================================ */
+.conta-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(240px, 340px) 1fr;
+    gap: 44px;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(22,22,28,.94), rgba(11,11,15,.94));
+    border: 1px solid var(--surface-border);
+    border-radius: 28px;
+    padding: 46px;
+    overflow: hidden;
+    box-shadow: 0 26px 80px rgba(0,0,0,.5);
+}
+.conta-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 14% 25%, var(--accent-glow), transparent 55%);
+    pointer-events: none;
+}
+.conta-hero-art { display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.conta-hero-art svg { width: 150px; height: 150px; filter: drop-shadow(0 0 20px var(--accent-glow)); }
+.conta-hero-body { position: relative; z-index: 1; }
+.conta-hero-tag {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid var(--accent-mid);
+    border-radius: 999px; padding: 5px 14px;
+}
+.conta-hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 4.2vw, 3.3rem);
+    line-height: 1.04;
+    margin: 18px 0 12px;
+    color: var(--text-primary);
+}
+.conta-hero-sub {
+    color: var(--text-secondary);
+    max-width: 48ch;
+    line-height: 1.65;
+    margin-bottom: 28px;
+}
+/* dentro do card gigante os blocos de login perdem a borda propria */
+.conta-hero .conta-card { background: transparent; border: none; padding: 0; backdrop-filter: none; }
+.conta-hero .conta-card:hover { border-color: transparent; }
+.conta-hero .auth-title { font-size: 1.4rem; margin-bottom: 6px; }
+.conta-hero #conta-auth-view-user > .auth-title { display: none; }
+
+/* ============================================================
+   ABAS NOVAS (Settings) E SECOES
+   ============================================================ */
+.settings-layout { display: grid; grid-template-columns: minmax(320px, 620px); justify-content: center; }
+.section-subtitle {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 1.15rem;
+    color: var(--accent);
+    margin: 42px 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--surface-border);
+}
+.page-lead {
+    color: var(--text-secondary);
+    max-width: 62ch;
+    line-height: 1.65;
+    margin-bottom: 26px;
+}
+
+/* ============================================================
+   BESTIARIO
+   ============================================================ */
+.bestiario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+.bestiario-card {
+    background: var(--surface-color);
+    border: 1px solid var(--surface-border);
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.bestiario-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-mid);
+    box-shadow: 0 18px 44px rgba(0,0,0,.38);
+}
+.bestiario-img { width: 100%; height: 240px; object-fit: cover; display: block; background: rgba(0,0,0,.3); }
+.bestiario-corpo { padding: 20px 22px 24px; }
+.bestiario-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.bestiario-topo h3 { font-family: 'Cinzel', serif; font-size: 1.3rem; color: var(--text-primary); }
+.bestiario-perigo {
+    font-size: .66rem; letter-spacing: .1em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--perigo-borda, var(--surface-border));
+    color: var(--perigo-cor, var(--text-secondary));
+    white-space: nowrap;
+}
+.bestiario-perigo.baixo   { --perigo-cor: #7fd6a5; --perigo-borda: rgba(127,214,165,.45); }
+.bestiario-perigo.medio   { --perigo-cor: #e3c46a; --perigo-borda: rgba(227,196,106,.45); }
+.bestiario-perigo.alto    { --perigo-cor: #e59a5b; --perigo-borda: rgba(229,154,91,.45); }
+.bestiario-perigo.critico { --perigo-cor: #e2685f; --perigo-borda: rgba(226,104,95,.5); }
+.bestiario-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.bestiario-chip {
+    font-size: .73rem; color: var(--text-secondary);
+    border: 1px solid var(--surface-border);
+    border-radius: 999px; padding: 4px 12px;
+}
+.bestiario-resumo { color: var(--text-secondary); font-size: .92rem; line-height: 1.6; }
+
+/* no tema leitor (preto e branco) o selo de perigo perde a cor */
+[data-theme="leitor"] .bestiario-perigo { --perigo-cor: var(--text-secondary); --perigo-borda: var(--surface-border); }
+
+/* ============================================================
+   BOTAO DE CONTA NAS BARRAS (a faixa do topo foi removida)
+   ============================================================ */
+.sidebar .sidebar-account { margin-top: -6px; }
+.mobile-topbar .account-btn { margin-right: auto; }
+
+@media (max-width: 1024px) {
+    .conta-hero { grid-template-columns: 1fr; gap: 24px; padding: 30px 22px; text-align: center; }
+    .conta-hero-art svg { width: 96px; height: 96px; }
+    .conta-hero-sub { margin-left: auto; margin-right: auto; }
+    .conta-hero .auth-form, .conta-hero .auth-tabs { text-align: left; }
+    .bestiario-grid { grid-template-columns: 1fr; }
+}
