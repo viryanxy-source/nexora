@@ -6,14 +6,15 @@
    do <html> e sobrescrever as variaveis. Nenhum JS por tela.
 
    Aqui mora o CONFORTO de quem le:
-     imersivo  -> roxo + dourado, brilhos, particulas (padrao)
-     leitor    -> preto e branco, silencioso, tipografia de leitura
+     imersivo  -> brilho inteiro, particulas (padrao)
+     leitor    -> sem brilho, texto nitido, tipografia de leitura
      sepia     -> leitura classica de livro
 
    A IDENTIDADE visual (a cor do universo) e outra coisa: mora em
    js/pele.js e no atributo data-pele. As duas escolhas sao
-   independentes — no modo leitor e sepia a pele fica desligada,
-   para a leitura continuar neutra.
+   independentes — o modo de leitura mexe no texto, no contraste e no
+   brilho (--glow-a e --cena-brilho), mas nunca cancela a interface:
+   a cor escolhida continua valendo em todos os modos.
 
    O modo fica salvo em duas pontas:
      - localStorage (instantaneo, mesmo sem conta)

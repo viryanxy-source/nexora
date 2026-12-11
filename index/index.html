@@ -37,6 +37,9 @@
         <div class="hero-progress-fill" id="hero-progress-fill"></div>
     </div>
 
+    <!-- O fundo do site: a cena da interface escolhida (o brilho vem do modo de leitura) -->
+    <div id="fundo-universo" aria-hidden="true"></div>
+
     <div id="particles-js" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none;"></div>
     <!-- TELA DE ABERTURA -->
 <div id="splash-screen" data-splash="v2">
@@ -47,7 +50,6 @@
     <h1 class="splash-title">NEXORA</h1>
     <p class="splash-subtitle">"Onde os heróis não são perfeitos; eles sobrevivem."</p>
     <button class="btn-start" onclick="entrarNoUniverso()">Iniciar Jornada</button>
-    <div class="splash-trilhas" id="splash-trilhas" role="group" aria-label="Escolha a aparência do universo"></div>
     </div>
 </div>
 <div class="mobile-menu" id="mobileMenu">
@@ -337,32 +339,48 @@
                 <h1 class="page-title">Configurações</h1>
             </div>
             <p class="page-lead">Duas escolhas independentes: como o site se comporta para você ler e a cor do universo que você percorre.</p>
-            <div class="settings-layout">
-                <div class="conta-card animate-in" id="conta-modo-card">
-                    <h3 class="conta-card-title"><i data-lucide="book-open"></i> Modo de leitura</h3>
-                    <p class="auth-subtitle" style="margin-bottom: 18px;">Contraste, brilho e tipografia — o conforto de quem está lendo. Fica salvo neste navegador e, se você entrar na conta, acompanha você em outros dispositivos.</p>
-                    <div class="tema-grade" role="group" aria-label="Escolher modo de leitura">
-                        <button type="button" class="tema-opcao" data-tema-opcao="imersivo" aria-pressed="true">
-                            <span class="tema-icone"><i data-lucide="sparkles" size="20"></i></span>
-                            <strong>Imersivo</strong>
-                            <span>Com brilho e partículas</span>
-                        </button>
-                        <button type="button" class="tema-opcao" data-tema-opcao="leitor" aria-pressed="false">
-                            <span class="tema-icone"><i data-lucide="book-open" size="20"></i></span>
-                            <strong>Leitor</strong>
-                            <span>Preto e branco</span>
-                        </button>
-                        <button type="button" class="tema-opcao" data-tema-opcao="sepia" aria-pressed="false">
-                            <span class="tema-icone"><i data-lucide="feather" size="20"></i></span>
-                            <strong>Sépia</strong>
-                            <span>Leitura clássica</span>
-                        </button>
+            <div class="config-caixas">
+                <div class="config-caixa animate-in">
+                    <button type="button" class="config-topo" data-config-toggle aria-expanded="false" aria-controls="config-modo-corpo" title="Contraste, brilho e tipografia — só a leitura muda.">
+                        <span class="config-icone"><i data-lucide="book-open"></i></span>
+                        <span class="config-texto">
+                            <strong>Modo de leitura</strong>
+                            <small data-config-valor="modo">Atual: Imersivo</small>
+                        </span>
+                        <i data-lucide="chevron-down" class="config-seta"></i>
+                    </button>
+                    <div class="config-corpo" id="config-modo-corpo" data-config-corpo hidden>
+                        <div class="tema-grade" role="group" aria-label="Escolher modo de leitura">
+                            <button type="button" class="tema-opcao" data-tema-opcao="imersivo" aria-pressed="true">
+                                <span class="tema-icone"><i data-lucide="sparkles" size="20"></i></span>
+                                <strong>Imersivo</strong>
+                                <span>Com brilho e partículas</span>
+                            </button>
+                            <button type="button" class="tema-opcao" data-tema-opcao="leitor" aria-pressed="false">
+                                <span class="tema-icone"><i data-lucide="book-open" size="20"></i></span>
+                                <strong>Leitor</strong>
+                                <span>Sem brilho, leitura limpa</span>
+                            </button>
+                            <button type="button" class="tema-opcao" data-tema-opcao="sepia" aria-pressed="false">
+                                <span class="tema-icone"><i data-lucide="feather" size="20"></i></span>
+                                <strong>Sépia</strong>
+                                <span>Leitura clássica</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div class="conta-card animate-in" id="conta-pele-card">
-                    <h3 class="conta-card-title"><i data-lucide="palette"></i> Aparência do universo</h3>
-                    <p class="auth-subtitle" style="margin-bottom: 18px;">A cor de tudo: a interface que a sua jornada veste. Cada trilha troca a cor do site inteiro — e a tela de abertura junto.</p>
-                    <div class="pele-grade" id="pele-grade" role="group" aria-label="Escolher aparência do universo"></div>
+                <div class="config-caixa animate-in">
+                    <button type="button" class="config-topo" data-config-toggle aria-expanded="false" aria-controls="config-interface-corpo" title="A cor do universo: fundo, arte e brilho.">
+                        <span class="config-icone"><i data-lucide="palette"></i></span>
+                        <span class="config-texto">
+                            <strong>Interface</strong>
+                            <small data-config-valor="interface">Atual: Nexora</small>
+                        </span>
+                        <i data-lucide="chevron-down" class="config-seta"></i>
+                    </button>
+                    <div class="config-corpo" id="config-interface-corpo" data-config-corpo hidden>
+                        <div class="pele-grade" id="pele-grade" role="group" aria-label="Escolher interface"></div>
+                    </div>
                 </div>
             </div>
         </div>

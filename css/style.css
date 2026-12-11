@@ -17,6 +17,19 @@
             --accent-2: #7c3aed;
             --accent-2-glow: rgba(124, 58, 237, 0.35);
 
+            /* --- Canais do acento: separados para o rgb(var(--x) / var(--y)) --- */
+            --accent-rgb: 212 175 55;
+            --accent-2-rgb: 124 58 237;
+
+            /* --- Brilho: quem controla e o MODO DE LEITURA --- */
+            --glow-a: .3;
+            --cena-brilho: 1;
+
+            /* --- Cena e veu: quem controla e a INTERFACE (pele) --- */
+            --fundo-img: none;
+            --interface-veu: transparent;
+            --cena-veu: linear-gradient(to bottom, rgba(10, 10, 12, 0.85), rgba(10, 10, 12, 0.95));
+
             /* --- Tipografia do modo leitor --- */
             --font-leitor: 'Lora', Georgia, 'Times New Roman', serif;
 
@@ -44,9 +57,22 @@
         
         body::before {
             content: ''; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: linear-gradient(to bottom, rgba(10,10,12,0.85), rgba(10,10,12,0.95));
+            background: var(--cena-veu, linear-gradient(to bottom, rgba(10,10,12,0.85), rgba(10,10,12,0.95)));
             z-index: -1; pointer-events: none;
         }
+
+        /* ---------- O fundo do site: a cena da interface escolhida ----------
+           A imagem (ou o gradiente) vem da pele escolhida (--fundo-img) e o
+           modo de leitura decide o quanto dela aparece (--cena-brilho). */
+        #fundo-universo {
+            position: fixed; inset: 0; z-index: -3; pointer-events: none;
+            background-image: var(--fundo-img, none);
+            background-size: cover; background-position: center;
+            opacity: var(--cena-brilho, 1);
+            transition: opacity .6s ease;
+            animation: fundoDeriva 48s ease-in-out infinite alternate;
+        }
+        @keyframes fundoDeriva { from { transform: scale(1.04); } to { transform: scale(1.12); } }
         
         .app-container { display: flex; max-width: 1600px; margin: 0 auto; padding: 20px; flex: 1; width: 100%; gap: 20px; position: relative; z-index: 2; }
         
@@ -135,7 +161,7 @@
         .btn-primary:hover { background: var(--accent); color: #000; box-shadow: 0 0 20px var(--accent-glow); transform: translateY(-2px); }
         
         /* About */
-        .about-section { background: linear-gradient(135deg, rgba(15, 15, 20, 0.95) 0%, rgba(15, 15, 20, 0.85) 100%), url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=1000&auto=format&fit=crop') center/cover no-repeat; border-radius: 28px; padding: 40px; backdrop-filter: blur(10px); border: 1px solid var(--surface-border); box-shadow: 0 20px 40px rgba(0,0,0,0.5); margin-bottom: 30px; transition: transform 0.3s ease; }
+        .about-section { background: linear-gradient(135deg, rgba(15, 15, 20, 0.95) 0%, rgba(15, 15, 20, 0.85) 100%), url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=1000&auto=format&fit=crop') center/cover no-repeat; border-radius: 28px; padding: 40px; backdrop-filter: blur(10px); border: 1px solid var(--surface-border); box-shadow: 0 20px 40px rgba(0,0,0,0.5); margin-bottom: 30px; transition: transform 0.3s ease; position: relative; overflow: hidden; }
         .about-section:hover { transform: translateY(-3px); }
         .about-text h2 { font-family: 'Cinzel', serif; font-size: 2rem; margin-bottom: 20px; color: var(--accent); }
         .about-text p { color: var(--text-secondary); margin-bottom: 15px; }
@@ -152,7 +178,7 @@
         .extra-block p { color: var(--text-secondary); font-size: 0.95rem; position: relative; z-index: 1; }
         
         .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 15px; position: relative; z-index: 1; }
-        .stat-item { background: linear-gradient(135deg, rgba(40, 40, 50, 0.9) 0%, rgba(30, 30, 40, 0.85) 100%), url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=400&auto=format&fit=crop') center/cover no-repeat; padding: 15px; border-radius: 12px; border: 1px solid var(--surface-border); transition: all 0.3s ease; backdrop-filter: blur(10px); }
+        .stat-item { background: linear-gradient(135deg, rgba(40, 40, 50, 0.9) 0%, rgba(30, 30, 40, 0.85) 100%), url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=400&auto=format&fit=crop') center/cover no-repeat; padding: 15px; border-radius: 12px; border: 1px solid var(--surface-border); transition: all 0.3s ease; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .stat-item:nth-child(2) { background: linear-gradient(135deg, rgba(40, 40, 50, 0.9) 0%, rgba(30, 30, 40, 0.85) 100%), url('https://images.unsplash.com/photo-1465101046530-73398c7f28ca?q=80&w=400&auto=format&fit=crop') center/cover no-repeat; }
         .stat-item:nth-child(3) { background: linear-gradient(135deg, rgba(40, 40, 50, 0.9) 0%, rgba(30, 30, 40, 0.85) 100%), url('https://images.unsplash.com/photo-1538370938721') center/cover no-repeat; }
         .stat-item:nth-child(4) { background: linear-gradient(135deg, rgba(40, 40, 50, 0.9) 0%, rgba(30, 30, 40, 0.85) 100%), url('https://images.unsplash.com/photo-1543722530-d2c3201371e7?q=80&w=400&auto=format&fit=crop') center/cover no-repeat; }
@@ -448,7 +474,9 @@
             position: absolute;
             width: var(--mote, 3px); height: var(--mote, 3px);
             border-radius: 50%;
+            /* a cor da mota acompanha a interface escolhida (--mote-cor) */
             background: rgba(240, 220, 160, .55);
+            background: color-mix(in srgb, var(--mote-cor, #f0dca0) 55%, transparent);
             box-shadow: 0 0 8px var(--accent-mid);
             opacity: 0;
             animation: moteRise var(--dur, 14s) linear var(--delay, 0s) infinite;
@@ -1057,50 +1085,36 @@ input:disabled + .toggle-slider {
    e sobrescrever essas variaveis. Nada de JavaScript por tela.
    ============================================================ */
 
-/* Tema imersivo (roxo + dourado) — padrao do site. */
+/* O modo de leitura NAO mexe na cor da interface: ele muda o texto
+   corrido, o contraste e o brilho. A cor (a "pele") vem sempre de
+   js/pele.js, em [data-pele="..."], e vale em todos os modos. */
+
+/* Tema imersivo (padrao do site): brilho inteiro. */
 [data-theme="imersivo"] {
-    --accent: #d4af37;
-    --accent-glow: rgba(212, 175, 55, 0.3);
-    --accent-soft: rgba(212, 175, 55, 0.1);
-    --accent-soft-2: rgba(212, 175, 55, 0.2);
-    --accent-mid: rgba(212, 175, 55, 0.5);
-    --accent-strong: rgba(212, 175, 55, 0.9);
-    --accent-2: #7c3aed;
-    --accent-2-glow: rgba(124, 58, 237, 0.35);
+    --glow-a: .3;
+    --cena-brilho: 1;
 }
 
-/* Tema leitor: preto e branco, silencioso, focado em texto. */
+/* Tema leitor: silencioso e focado em texto. O brilho some. */
 [data-theme="leitor"] {
     --bg-color: #000000;
     --surface-color: rgba(18, 18, 18, 0.92);
     --surface-border: rgba(255, 255, 255, 0.12);
     --text-primary: #f2f2f2;
     --text-secondary: #9b9b9b;
-    --accent: #e8e8e8;
-    --accent-glow: rgba(255, 255, 255, 0.07);
-    --accent-soft: rgba(255, 255, 255, 0.05);
-    --accent-soft-2: rgba(255, 255, 255, 0.12);
-    --accent-mid: rgba(255, 255, 255, 0.38);
-    --accent-strong: rgba(255, 255, 255, 0.85);
-    --accent-2: #bdbdbd;
-    --accent-2-glow: rgba(255, 255, 255, 0.05);
+    --glow-a: 0;
+    --cena-brilho: .25;
 }
 
-/* Tema sepia: leitura classica de livro. */
+/* Tema sepia: leitura classica de livro, com um fio de brilho. */
 [data-theme="sepia"] {
     --bg-color: #1b150e;
     --surface-color: rgba(38, 29, 19, 0.85);
     --surface-border: rgba(214, 190, 150, 0.16);
     --text-primary: #f0e6d2;
     --text-secondary: #b9a888;
-    --accent: #d9b26a;
-    --accent-glow: rgba(217, 178, 106, 0.25);
-    --accent-soft: rgba(217, 178, 106, 0.1);
-    --accent-soft-2: rgba(217, 178, 106, 0.18);
-    --accent-mid: rgba(217, 178, 106, 0.45);
-    --accent-strong: rgba(217, 178, 106, 0.85);
-    --accent-2: #8a6a3a;
-    --accent-2-glow: rgba(138, 106, 58, 0.3);
+    --glow-a: .08;
+    --cena-brilho: .45;
 }
 
 /* --- Tipografia e efeitos do modo leitor --- */
@@ -1211,7 +1225,6 @@ input:disabled + .toggle-slider {
 /* ============================================================
    ABAS NOVAS (Settings) E SECOES
    ============================================================ */
-.settings-layout { display: grid; grid-template-columns: minmax(320px, 620px); justify-content: center; }
 .section-subtitle {
     display: flex; align-items: center; gap: 10px;
     font-family: 'Cinzel', serif;
@@ -1287,36 +1300,66 @@ input:disabled + .toggle-slider {
 }
 
 /* ============================================================
-   PELE DO UNIVERSO (aparencia) + MODO DE LEITURA
+   PELE DO UNIVERSO (a interface) + MODO DE LEITURA
    ------------------------------------------------------------
    Dois eixos independentes:
-     data-theme -> modo de leitura (conforto: contraste, brilho, tipografia)
-     data-pele  -> aparencia do universo (a cor de tudo)
+     data-theme -> modo de leitura (texto, contraste e brilho)
+     data-pele  -> interface (a cor, a cena e a arte do universo)
+   O modo de leitura NAO cancela a interface: ele mexe so no texto
+   corrido, no contraste e no brilho (--glow-a e --cena-brilho).
    O CSS das cores de cada pele e gerado em tempo de execucao
-   a partir de js/dados.js (ver js/pele.js).
+   a partir de js/dados.js (ver js/pele.js) e vale em todos os modos.
    ============================================================ */
 
 /* o dourado que alguns icones usavam nunca foi definido: agora ele
    segue a cor de acento — e portanto a pele escolhida */
 :root { --gold-accent: var(--accent); }
 
-/* ---------- Tela de abertura por pele ---------- */
+/* ---------- O veu escuro sobre o fundo do site ----------
+   Cada interface tem o seu: a da Nexora mantem o visual de sempre,
+   as outras deixam a cena aparecer mais. */
+[data-pele="padrao"] { --cena-veu: linear-gradient(to bottom, rgba(10, 10, 12, 0.85), rgba(10, 10, 12, 0.95)); }
+[data-pele="mare"]  { --cena-veu: linear-gradient(to bottom, rgba(2, 8, 20, 0.55), rgba(1, 7, 15, 0.82)); }
+[data-pele="orion"] { --cena-veu: linear-gradient(to bottom, rgba(10, 10, 12, 0.50), rgba(8, 8, 10, 0.78)); }
+[data-pele="ignis"] { --cena-veu: linear-gradient(to bottom, rgba(20, 7, 3, 0.45), rgba(11, 4, 2, 0.72)); }
 
-/* Mare: o oceano se move (camadas de gradiente, sem imagem) */
-[data-pele="mare"] .splash-bg {
-    background-image:
-        radial-gradient(130% 90% at 50% 118%, rgba(56, 189, 248, .38), transparent 62%),
-        radial-gradient(90% 70% at 18% 108%, rgba(14, 165, 233, .30), transparent 66%),
-        radial-gradient(85% 70% at 84% 112%, rgba(2, 132, 199, .34), transparent 60%),
-        linear-gradient(180deg, #020814 0%, #05182b 52%, #01070f 100%);
-    background-size: 150% 150%, 140% 140%, 135% 135%, 100% 100%;
-    background-repeat: no-repeat;
+/* ---------- O veu da interface sobre a arte ----------
+   Os blocos com imagem do cosmos ganham uma camada na cor da
+   interface: em Mare a arte fica azulada, em Ignis alaranjada,
+   em Orion clara. Na Nexora o veu e transparente. */
+.hero-section::after, .about-section::after, .big-card::after,
+.stat-item::after, .extra-block::after {
+    content: ''; position: absolute; inset: 0; z-index: 0;
+    background: var(--interface-veu, transparent);
+    pointer-events: none;
+}
+.hero-section > *, .about-section > *, .big-card > *,
+.stat-item > *, .extra-block > * { position: relative; z-index: 1; }
+
+/* ---------- Tela de abertura por pele ----------
+   A cena (imagem ou gradiente) vem do dado: --fundo-img.
+   O CSS so acrescenta o movimento proprio de cada interface. */
+
+/* a regra geral: toda interface nasce na sua cena */
+[data-pele="padrao"] .splash-bg,
+[data-pele="mare"] .splash-bg,
+[data-pele="orion"] .splash-bg,
+[data-pele="ignis"] .splash-bg {
+    background-image: var(--fundo-img);
+    background-size: cover; background-position: center;
     opacity: 1;
+}
+
+/* Mare: o oceano se move (as ondas ficam em ::after) */
+[data-pele="mare"] .splash-bg {
+    background-size: 150% 150%, 140% 140%, 100% 100%;
+    background-position: 0% 100%, 12% 96%, 0 0;
+    background-repeat: no-repeat;
     animation: mareia 24s ease-in-out infinite alternate;
 }
 @keyframes mareia {
-    0%   { background-position: 0% 100%, 12% 96%, 88% 100%, 0 0; transform: scale(1.05); }
-    100% { background-position: 6% 84%, 0% 100%, 100% 90%, 0 0; transform: scale(1.14); }
+    0%   { background-position: 0% 100%, 12% 96%, 0 0; transform: scale(1.05); }
+    100% { background-position: 6% 84%, 0% 100%, 0 0; transform: scale(1.14); }
 }
 /* as ondas: uma camada que desliza devagar na base da tela */
 [data-pele="mare"] .splash-bg::after {
@@ -1333,14 +1376,11 @@ input:disabled + .toggle-slider {
     100% { transform: translate3d(-14%, 0, 0); }
 }
 
-/* Orion: luz branca e angelical */
+/* Orion: luz branca e angelical (o cone de luz fica no CSS) */
 [data-pele="orion"] .splash-bg {
     background-image:
         conic-gradient(from 200deg at 50% 36%, rgba(255, 255, 255, .14), transparent 16%, rgba(255, 236, 190, .12) 34%, transparent 56%, rgba(255, 255, 255, .10) 76%, transparent 94%),
-        radial-gradient(58% 44% at 50% 34%, rgba(255, 255, 255, .30), transparent 70%),
-        radial-gradient(40% 30% at 50% 30%, rgba(255, 217, 138, .18), transparent 72%),
-        linear-gradient(180deg, #0f0f12 0%, #191712 58%, #08080a 100%);
-    opacity: 1;
+        var(--fundo-img);
     animation: brilhoOrion 28s linear infinite;
 }
 @keyframes brilhoOrion {
@@ -1348,27 +1388,21 @@ input:disabled + .toggle-slider {
     100% { transform: scale(1.13) rotate(9deg); }
 }
 
-/* ---------- Escolha da trilha na tela de abertura ---------- */
-.splash-trilhas {
-    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-    margin-top: 26px; max-width: 540px;
+/* Ignis: o sol que arde (as brasas sobem nas motes) */
+[data-pele="ignis"] .splash-bg {
+    background-image:
+        conic-gradient(from 160deg at 50% 62%, rgba(255, 196, 92, .16), transparent 16%, rgba(255, 138, 61, .14) 36%, transparent 58%, rgba(255, 214, 140, .10) 78%, transparent 96%),
+        radial-gradient(52% 40% at 50% 60%, rgba(255, 196, 110, .30), transparent 72%),
+        var(--fundo-img);
+    animation: brilhoIgnis 30s linear infinite;
 }
-.splash-trilha {
-    display: inline-flex; align-items: center; gap: 9px;
-    border: 1px solid var(--surface-border);
-    background: rgba(255, 255, 255, .04);
-    border-radius: 999px; padding: 8px 16px 8px 10px;
-    color: var(--text-secondary); font: inherit; font-size: .86rem;
-    cursor: pointer; transition: all .25s ease; backdrop-filter: blur(6px);
+@keyframes brilhoIgnis {
+    0%   { transform: scale(1.05) rotate(0deg); }
+    100% { transform: scale(1.14) rotate(10deg); }
 }
-.splash-trilha:hover { border-color: var(--accent-mid); color: var(--text-primary); transform: translateY(-2px); }
-.splash-trilha.ativo {
-    border-color: var(--accent); color: var(--text-primary);
-    background: var(--accent-soft); box-shadow: 0 0 20px var(--accent-glow);
-}
-.splash-trilha .pele-ponto { width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 12px currentColor; }
+
+/* ---------- A frase da tela de abertura (a da interface ativa) ---------- */
 .splash-subtitle { transition: color .45s ease; }
-#splash-screen.is-exiting .splash-trilhas { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
 
 /* ---------- Aparencia do universo (aba Configuracoes) ---------- */
 .pele-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
@@ -1408,8 +1442,44 @@ input:disabled + .toggle-slider {
 .contagem span { font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
 .launch-fim { color: var(--accent); font-weight: 600; }
 
-/* ---------- Configuracoes: dois blocos ---------- */
-.settings-layout { display: grid; grid-template-columns: minmax(320px, 620px); justify-content: center; gap: 22px; }
+/* ---------- Configuracoes: as duas caixas sanfona ---------- */
+.config-caixas { display: grid; grid-template-columns: minmax(320px, 620px); justify-content: center; gap: 14px; }
+.config-caixa {
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+    background: var(--surface-color);
+    backdrop-filter: blur(16px);
+    overflow: hidden;
+    transition: border-color .3s ease, box-shadow .3s ease;
+}
+.config-caixa.aberta { border-color: var(--accent-mid); box-shadow: 0 0 26px var(--accent-glow); }
+.config-topo {
+    width: 100%; display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px; background: none; border: none;
+    color: var(--text-primary); font: inherit; text-align: left; cursor: pointer;
+    transition: background .25s ease;
+}
+.config-topo:hover { background: var(--accent-soft); }
+.config-icone {
+    width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); border: 1px solid var(--accent-soft-2);
+    color: var(--accent);
+}
+.config-texto { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.config-texto strong { font-size: .98rem; font-weight: 600; }
+.config-texto small { font-size: .76rem; color: var(--text-secondary); }
+.config-seta { color: var(--text-secondary); flex-shrink: 0; transition: transform .3s ease, color .3s ease; }
+.config-caixa.aberta .config-seta { transform: rotate(180deg); color: var(--accent); }
+.config-corpo {
+    padding: 18px 18px 20px;
+    border-top: 1px solid var(--surface-border);
+    animation: configAbre .32s var(--ease);
+}
+@keyframes configAbre {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
 
 /* ---------- Minha Conta: card mais enxuto ---------- */
 .conta-hero { padding: 34px 36px; gap: 34px; grid-template-columns: minmax(190px, 250px) 1fr; }
