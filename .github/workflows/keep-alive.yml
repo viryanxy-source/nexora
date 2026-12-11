@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Sem o checkout o runner nao tem o repositorio e o config.js nao existe:
-      # era isso que fez esta rotina falhar em toda execucao.
+      # era isso que fazia esta rotina falhar em toda execucao.
       - name: Pegar o codigo do site
         uses: actions/checkout@v4
 
@@ -30,12 +30,15 @@ jobs:
             echo "::notice::js/config.js ausente — keep-alive ignorado."
             exit 0
           fi
-          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' js/config.js | head -1 || true)
-          KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' js/config.js | head -1 || true)
+          # Pega o valor REAL: no topo do config.js tem um exemplo em comentario
+          # (https://abcdefghijklm.supabase.co) e o grep comum pegava esse.
+          URL=$(grep -oP 'url:\s*"\Khttps://[a-z0-9]+\.supabase\.co' js/config.js | head -1 || true)
+          KEY=$(grep -oP 'anonKey:\s*"\K[A-Za-z0-9_-]+' js/config.js | head -1 || true)
           if [ -z "$URL" ] || [ -z "$KEY" ]; then
             echo "::notice::config.js sem URL/chave — keep-alive ignorado."
             exit 0
           fi
+          echo "Projeto: $URL"
           CODE=$(curl -sS -o /dev/null -w '%{http_code}' \
             -H "apikey: $KEY" \
             -H "Authorization: Bearer $KEY" \
