@@ -11,7 +11,7 @@ js/dados.js                 → Dados centralizados (personagens, estatísticas,
 js/script.js                → Lógica do site (navegação, modais, favoritos, cookies, swipe do hero)
 js/auth.js                  → Área de conta (login/cadastro), recuperação de senha e favoritos na nuvem
 js/tema.js                  → Modo de leitura (imersivo / leitor / sepia)
-js/pele.js                  → Aparência do universo (as trilhas: Nexora, Maré, Orion)
+js/pele.js                  → Interface do universo (Nexora, Maré, Orion, Ignis)
 js/config.js                → Chaves do Supabase + o endereço do site (siteUrl)
 js/splash.js                → Tela de abertura cinematográfica
 supabase.sql                → Estrutura do banco (todas as tabelas + segurança)
@@ -39,74 +39,92 @@ A navegação (barra lateral no desktop, menu no mobile) tem estas abas:
 | Biblioteca | `#page-library` | Leituras, Histórico e Favoritos |
 | **Minha Conta** | `#page-conta` | Um card único no estilo Marvel: login, cadastro e nome de exibição |
 | **Bestiário** | `#page-bestiario` | Catálogo de criaturas em ficha rápida (nome, imagem, arco, mundo, perigo, resumo) |
-| **Configurações** | `#page-settings` | Modo de leitura (Imersivo, Leitor, Sépia) + Aparência do universo (Nexora, Maré, Orion) |
+| **Configurações** | `#page-settings` | Duas caixas: Modo de leitura (Imersivo, Leitor, Sépia) + Interface (Nexora, Maré, Orion, Ignis) |
 | Sobre | `#page-about` | Informações do projeto |
 
-## Modo de leitura e aparência do universo
+## Modo de leitura e interface do universo
 
-São **duas escolhas independentes**, ambas na aba **Configurações**:
+São **duas escolhas independentes**, ambas na aba **Configurações** — cada uma numa caixa
+que abre e fecha no clique e mostra a escolha atual.
 
 | | O que é | Atributo |
 |---|---|---|
-| **Modo de leitura** | o conforto de quem lê: contraste, brilho e tipografia | `data-theme` |
-| **Aparência do universo** | a cor de tudo: a trilha que a jornada veste | `data-pele` |
+| **Modo de leitura** | o conforto de quem lê: texto, contraste e brilho | `data-theme` |
+| **Interface** | a cor do universo: fundo, arte e brilho | `data-pele` |
+
+A fronteira é simples: **o modo de leitura mexe no texto corrido, no contraste e no
+brilho — nunca na cor da interface.** Títulos de blocos, botões e ícones continuam com a
+cor da interface escolhida, nos três modos. Antes o modo Leitor e Sépia cancelavam a
+interface; hoje os dois convivem.
 
 **Modo de leitura** — o que o site já chamava de "tema":
 
 | Modo | Como é |
 |---|---|
-| **Imersivo** | Roxo e dourado, brilhos, partículas de fundo (padrão) |
-| **Leitor** | Preto e branco, sem brilho, sem partículas, tipografia serifada para leitura |
-| **Sépia** | Leitura clássica de livro |
+| **Imersivo** | brilho inteiro, partículas de fundo (padrão) |
+| **Leitor** | sem brilho, fundo preto, tipografia serifada para leitura |
+| **Sépia** | leitura clássica de livro, com um fio de brilho |
 
 O botão circular da barra lateral e o atalho do menu do celular saíram: agora o modo de
 leitura é só nas **Configurações**.
 
-**Aparência do universo** — as trilhas do site inteiro:
+**Interface** — a cor do site inteiro:
 
-| Trilha | Cor | Cena de abertura |
+| Interface | Cor | Cena |
 |---|---|---|
 | **Nexora** | dourado e violeta | a nebulosa de sempre |
-| **Maré** | ciano e azul profundo | o oceano se move (gradientes em CSS, sem imagem) |
+| **Maré** | ciano e azul profundo | o oceano se move |
 | **Orion** | branco e dourado claro | a luz branca e angelical |
+| **Ignis** | laranja e vermelho de brasa | o sol que arde, com brasas subindo |
 
-No modo **Leitor** e **Sépia** a trilha fica desligada de propósito — a leitura continua
-neutra. Ela volta sozinha no modo Imersivo.
+Cada interface traz a cena do site (a camada `#fundo-universo`) e um véu próprio que
+tinge a arte dos blocos (hero, blocos de números, cards grandes): em Maré a arte fica
+azulada, em Ignis alaranjada, em Orion clara. Na **Nexora** o véu é transparente — o
+visual de sempre.
 
-A trilha é escolhida **na tela de abertura** (na primeira visita) e pode ser trocada depois
-em **Configurações → Aparência do universo**.
+A interface é escolhida em **Configurações → Interface**. A tela de abertura já nasce na
+interface salva e mostra a frase dela.
 
-O modo de leitura e a trilha ficam salvos em dois lugares: no `localStorage` (aplica na
+O modo de leitura e a interface ficam salvos em dois lugares: no `localStorage` (aplica na
 hora) e na tabela `perfis` do Supabase (colunas `tema` e `pele`), então acompanham o
 leitor entre dispositivos. Quem não tem conta continua com a preferência salva no próprio
 navegador.
 
 **Como funciona por baixo dos panos:** tudo no site é dirigido por variáveis CSS
-definidas em `:root` (`--accent`, `--accent-glow`, `--accent-2`, `--bg-color`…). Trocar o
-modo de leitura é sobrescrever essas variáveis em `[data-theme="leitor"]` e afins; a
-trilha é a mesma coisa, com o CSS gerado em tempo de execução por `js/pele.js` a partir
-de `js/dados.js`. Nenhum JavaScript por tela.
+definidas em `:root` (`--accent`, `--accent-glow`, `--accent-2`, `--bg-color`…). O modo
+de leitura sobrescreve as variáveis de texto e brilho (`--glow-a`, `--cena-brilho`) em
+`[data-theme="leitor"]` e afins; a interface é a mesma coisa, com o CSS gerado em tempo de
+execução por `js/pele.js` a partir de `js/dados.js` — uma regra `[data-pele="id"]` por
+interface, valendo em **todos** os modos. Nenhum JavaScript por tela.
 
-### Criar uma trilha nova
+### Criar uma interface nova
 
-As trilhas ficam em `js/dados.js`. Para criar uma, é só acrescentar um objeto:
+As interfaces ficam em `js/dados.js`. Para criar uma, é só acrescentar um objeto:
 
 ```js
 {
-    id: "orion",
-    nome: "Orion",
-    resumo: "Sangue angelical: luz branca e silêncio.",
-    icone: "sun",
-    accent: "#fdf6e9",
-    accent2: "#ffd98a",
-    frase: "Nem toda luz precisa ser pedida."
+    id: "ignis",
+    nome: "Ignis",
+    resumo: "Fogo e sol: a chama que atravessa a maré.",
+    icone: "flame",
+    accent: "#ff8a3d",
+    accent2: "#b91c1c",
+    frase: "A maré que arde é a que nunca para.",
+    cena: "sol",
+    fundo: "radial-gradient(110% 80% at 50% 108%, rgba(255,138,61,.40), transparent 62%), linear-gradient(180deg, #140703 0%, #2a0f05 55%, #0b0402 100%)",
+    veu: "rgba(255, 120, 40, .30)"
 }
 ```
 
-O CSS das cores é **gerado em tempo de execução** (`js/pele.js`), então não se mexe em
-`css/style.css` para criar uma trilha nova. A cena de abertura específica (o oceano da
-Maré, a luz da Orion) é CSS puro em `css/style.css` — para uma trilha com o próprio
-cenário, acrescente um bloco `[data-pele="seu-id"]`.
+- `accent` / `accent2`: a paleta. O CSS das cores é **gerado em tempo de execução**
+  (`js/pele.js`), então não se mexe em `css/style.css` para criar uma interface nova;
+- `fundo`: a cena do site e da tela de abertura (uma url ou um gradiente);
+- `veu`: a cor que tinge a arte dos blocos;
+- `cena`: o nome da cena — fica no atributo `data-cena` do `<html>`.
+
+O movimento próprio de cada cena (o oceano da Maré, a luz da Orion, o sol da Ignis) é CSS
+puro em `css/style.css` — para uma cena com o próprio cenário, acrescente um bloco
+`[data-pele="seu-id"]`.
 
 ## Hero com swipe
 

@@ -114,76 +114,43 @@
        animação no modo "movimento reduzido", mas o layout é o mesmo.
        --------------------------------------------------------- */
     /* ---------------------------------------------------------
-       4.4 TRILHAS — a aparência do universo escolhida no começo
-       O leitor escolhe a cor do site aqui (na primeira visita).
-       Depois a escolha fica salva e o site já nasce nela.
+       4.4 A INTERFACE — a frase da tela de abertura e a cor das
+       motas seguem a interface escolhida (que fica salva).
        --------------------------------------------------------- */
-    var trilhasBox = splash.querySelector(".splash-trilhas");
     var splashSubtitle = splash.querySelector(".splash-subtitle");
 
-    function marcarTrilha(id) {
-        if (!trilhasBox) return;
-        trilhasBox.querySelectorAll("[data-splash-pele]").forEach(function (b) {
-            var ativo = b.getAttribute("data-splash-pele") === id;
-            b.classList.toggle("ativo", ativo);
-            b.setAttribute("aria-pressed", ativo ? "true" : "false");
-        });
-        if (window.Pele && splashSubtitle) {
-            var p = window.Pele.porId(id);
-            if (p && p.frase) splashSubtitle.textContent = '"' + p.frase + '"';
+    /* a interface em uso: o <html> ja sabe dela (veja o script do head) */
+    function interfaceAtual() {
+        var doHtml = document.documentElement.getAttribute("data-pele");
+        if (doHtml) return doHtml;
+        return window.Pele ? window.Pele.atualPele() : "padrao";
+    }
+
+    function aplicarInterface(id) {
+        var p = (window.Pele && typeof window.Pele.porId === "function")
+            ? window.Pele.porId(id) : null;
+
+        if (p && p.frase && splashSubtitle) {
+            splashSubtitle.textContent = '"' + p.frase + '"';
         }
-    }
 
-    function montarTrilhas() {
-        if (!trilhasBox || !window.Pele || typeof window.Pele.lista !== "function") return;
-        var lista = window.Pele.lista();
-        if (!lista.length) return;
-
-        trilhasBox.innerHTML = "";
-        lista.forEach(function (p) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.className = "splash-trilha";
-            b.setAttribute("data-splash-pele", p.id);
-            b.setAttribute("aria-pressed", "false");
-
-            var ponto = document.createElement("span");
-            ponto.className = "pele-ponto";
-            ponto.style.background = p.accent;
-            ponto.style.color = p.accent;
-
-            var nome = document.createElement("span");
-            nome.textContent = p.nome;
-
-            b.appendChild(ponto);
-            b.appendChild(nome);
-            b.addEventListener("click", function () {
-                if (window.Pele) window.Pele.aplicar(p.id);
-            });
-            trilhasBox.appendChild(b);
+        /* as motas (brasas, poeira, luz) usam a cor da interface */
+        var cor = (p && p.accent) ? p.accent : "#f0dca0";
+        splash.querySelectorAll(".splash-mote").forEach(function (m) {
+            m.style.setProperty("--mote-cor", cor);
         });
-
-        marcarTrilha(window.Pele.atualPele());
     }
 
-    /* a pele escolhida troca a frase e a cor da tela ao vivo */
+    /* a interface escolhida troca a frase e a cor da tela ao vivo */
     document.addEventListener("nexora:pele", function (e) {
-        var id = (e.detail && e.detail.pele) ? e.detail.pele
-            : (window.Pele ? window.Pele.atualPele() : "padrao");
-        marcarTrilha(id);
+        var id = (e.detail && e.detail.pele) ? e.detail.pele : interfaceAtual();
+        aplicarInterface(id);
     });
-
-    /* quem já escolheu uma trilha não vê a escolha de novo */
-    try {
-        if (trilhasBox && window.Pele && window.Pele.temPeleSalva && window.Pele.temPeleSalva()) {
-            trilhasBox.style.display = "none";
-        }
-    } catch (e) { /* ignora */ }
 
     buildLayers();
     buildTitle();
     buildRule();
-    montarTrilhas();
+    aplicarInterface(interfaceAtual());
 
     /* as partículas do site ficam atrás do splash — não vale a pena
        rodar um canvas a 60fps escondido. Ligamos depois da abertura. */

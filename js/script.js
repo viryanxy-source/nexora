@@ -609,6 +609,8 @@ window.addEventListener('DOMContentLoaded', () => {
     carregarDados();
     initCookieBanner();
     initHeroSwipe();
+    initConfigCaixas();
+    atualizarConfigValores();
     // a barra de progresso do carrossel só aparece na aba Início
     document.body.classList.toggle('is-home', !!document.querySelector('#page-home.active'));
     if (window.lucide) lucide.createIcons();
@@ -641,6 +643,47 @@ function iniciarParticulas() {
             "modes": { "bubble": { "distance": 200, "size": 3, "duration": 2, "opacity": 0.8, "size_min": 0.1 } }
         },
         "retina_detect": true
+    });
+}
+
+/* ---------- Configuracoes: as duas caixas sanfona ---------- */
+/* O modo de leitura e a interface sao duas escolhas independentes:
+   cada caixa abre e fecha sozinha e mostra a escolha atual. */
+const NOMES_MODO = { imersivo: 'Imersivo', leitor: 'Leitor', sepia: 'Sépia' };
+
+function atualizarConfigValores() {
+    const modo = document.querySelector('[data-config-valor="modo"]');
+    if (modo && window.Tema) {
+        const nome = NOMES_MODO[window.Tema.atualTema()];
+        if (nome) modo.textContent = 'Atual: ' + nome;
+    }
+    const iface = document.querySelector('[data-config-valor="interface"]');
+    if (iface && window.Pele) {
+        const p = window.Pele.porId(window.Pele.atualPele());
+        if (p) iface.textContent = 'Atual: ' + p.nome;
+    }
+}
+
+function initConfigCaixas() {
+    /* uma delegacao so: o botao abre e fecha o corpo da sua caixa */
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-config-toggle]');
+        if (!btn) return;
+        const corpo = document.getElementById(btn.getAttribute('aria-controls'));
+        if (!corpo) return;
+
+        const aberta = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', aberta ? 'false' : 'true');
+        const caixa = btn.closest('.config-caixa');
+        if (caixa) caixa.classList.toggle('aberta', !aberta);
+        corpo.hidden = aberta;
+
+        if (!aberta) {
+            /* reinicia a animacao de abertura do corpo */
+            corpo.style.animation = 'none';
+            void corpo.offsetWidth;
+            corpo.style.animation = '';
+        }
     });
 }
 
@@ -696,11 +739,13 @@ document.addEventListener('nexora:tema', () => {
     const p = document.getElementById('particles-js');
     if (p) p.style.display = '';
     iniciarParticulas();
+    atualizarConfigValores();
 });
 
 document.addEventListener('nexora:pele', () => {
     const p = document.getElementById('particles-js');
     if (p) p.style.display = '';
     iniciarParticulas();
+    atualizarConfigValores();
 });
     

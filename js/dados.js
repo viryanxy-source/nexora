@@ -12,7 +12,9 @@ const DADOS = {
         data: "2027-01-01T19:00:00-03:00"
     },
     /* As interfaces do universo — a "pele" do site.
-       Cada pele traz a paleta (accent/accent2) e a frase de abertura.
+       Cada pele traz a paleta (accent/accent2), a frase de abertura,
+       a cena do fundo (fundo), o nome da cena (cena) e o veu que
+       tinge a arte dos blocos (veu).
        Para criar uma pele nova basta acrescentar um objeto aqui: o CSS
        das cores e gerado em tempo de execucao (js/pele.js), entao
        nada mais precisa ser alterado no resto do site. */
@@ -24,7 +26,10 @@ const DADOS = {
             icone: "sparkles",
             accent: "#d4af37",
             accent2: "#7c3aed",
-            frase: "Onde os heróis não são perfeitos; eles sobrevivem."
+            frase: "Onde os heróis não são perfeitos; eles sobrevivem.",
+            cena: "planeta",
+            fundo: "url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1600&fm=webp&auto=format&fit=crop')",
+            veu: "rgba(212, 175, 55, 0)"
         },
         {
             id: "mare",
@@ -33,7 +38,10 @@ const DADOS = {
             icone: "waves",
             accent: "#38bdf8",
             accent2: "#1e40af",
-            frase: "Debaixo de cada mundo, a mesma maré."
+            frase: "Debaixo de cada mundo, a mesma maré.",
+            cena: "oceano",
+            fundo: "radial-gradient(130% 90% at 50% 115%, rgba(56,189,248,.34), transparent 62%), radial-gradient(90% 70% at 16% 106%, rgba(14,165,233,.30), transparent 66%), linear-gradient(180deg, #020814 0%, #05182b 52%, #01070f 100%)",
+            veu: "rgba(24, 96, 170, .34)"
         },
         {
             id: "orion",
@@ -42,7 +50,22 @@ const DADOS = {
             icone: "sun",
             accent: "#fdf6e9",
             accent2: "#ffd98a",
-            frase: "Nem toda luz precisa ser pedida."
+            frase: "Nem toda luz precisa ser pedida.",
+            cena: "luz",
+            fundo: "radial-gradient(60% 45% at 50% 34%, rgba(255,255,255,.26), transparent 70%), radial-gradient(40% 30% at 50% 30%, rgba(255,217,138,.16), transparent 72%), linear-gradient(180deg, #0f0f12 0%, #191712 58%, #08080a 100%)",
+            veu: "rgba(255, 246, 233, .20)"
+        },
+        {
+            id: "ignis",
+            nome: "Ignis",
+            resumo: "Fogo e sol: a chama que atravessa a maré.",
+            icone: "flame",
+            accent: "#ff8a3d",
+            accent2: "#b91c1c",
+            frase: "A maré que arde é a que nunca para.",
+            cena: "sol",
+            fundo: "radial-gradient(110% 80% at 50% 108%, rgba(255,138,61,.40), transparent 62%), radial-gradient(80% 60% at 16% 100%, rgba(185,28,28,.34), transparent 64%), linear-gradient(180deg, #140703 0%, #2a0f05 55%, #0b0402 100%)",
+            veu: "rgba(255, 120, 40, .30)"
         }
     ],
     criador: {

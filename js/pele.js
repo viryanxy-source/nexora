@@ -1,9 +1,12 @@
 /* ============================================
-   NEXORA — PELE DO UNIVERSO (aparencia)
+   NEXORA — PELE DO UNIVERSO (a interface)
    ------------------------------------------------------------
-   A "pele" e a identidade visual do universo: a cor de tudo.
+   A "pele" e a identidade visual do universo: a cor de tudo,
+   a cena do fundo e o veu que tinge a arte dos blocos.
+
    Ela e independente do "modo de leitura" (js/tema.js), que cuida
-   do conforto de quem le — contraste, brilho e tipografia.
+   do conforto de quem le — contraste, brilho e tipografia. O modo
+   de leitura NAO cancela a interface: os dois valem ao mesmo tempo.
 
    As peles vivem em js/dados.js. O CSS das cores e gerado em tempo
    de execucao a partir dos dados, entao criar uma pele nova e so
@@ -43,21 +46,37 @@ window.Pele = (() => {
         return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + alfa + ')';
     }
 
-    /* Gera o CSS das cores: uma regra por pele, sempre presa ao modo
-       imersivo — no modo leitor e sepia a leitura fica neutra. */
+    /* #d4af37 -> "212 175 55" — os canais separados, que o CSS usa em
+       rgb(var(--accent-rgb) / var(--glow-a)). O brilho (--glow-a) vem
+       do modo de leitura: por isso a cor da interface nunca some. */
+    function rgbCanais(hex) {
+        let h = String(hex || '').trim().replace('#', '');
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        const n = parseInt(h, 16);
+        if (isNaN(n)) return '212 175 55';
+        return ((n >> 16) & 255) + ' ' + ((n >> 8) & 255) + ' ' + (n & 255);
+    }
+
+    /* Gera o CSS de cada interface: uma regra por pele, valendo em
+       TODOS os modos de leitura. O modo de leitura so ajusta o
+       brilho (--glow-a) e o quanto a cena aparece (--cena-brilho). */
     function gerarCss() {
         const regras = lista().map(function (p) {
             const decl = [
+                '--accent-rgb: ' + rgbCanais(p.accent) + ';',
+                '--accent-2-rgb: ' + rgbCanais(p.accent2) + ';',
                 '--accent: ' + p.accent + ';',
-                '--accent-glow: ' + rgba(p.accent, 0.3) + ';',
-                '--accent-soft: ' + rgba(p.accent, 0.1) + ';',
-                '--accent-soft-2: ' + rgba(p.accent, 0.2) + ';',
-                '--accent-mid: ' + rgba(p.accent, 0.5) + ';',
-                '--accent-strong: ' + rgba(p.accent, 0.9) + ';',
                 '--accent-2: ' + p.accent2 + ';',
-                '--accent-2-glow: ' + rgba(p.accent2, 0.35) + ';'
+                '--accent-glow: rgb(var(--accent-rgb) / var(--glow-a));',
+                '--accent-soft: rgb(var(--accent-rgb) / .1);',
+                '--accent-soft-2: rgb(var(--accent-rgb) / .2);',
+                '--accent-mid: rgb(var(--accent-rgb) / .5);',
+                '--accent-strong: rgb(var(--accent-rgb) / .9);',
+                '--accent-2-glow: rgb(var(--accent-2-rgb) / .35);',
+                '--fundo-img: ' + (p.fundo || 'none') + ';',
+                '--interface-veu: ' + (p.veu || 'transparent') + ';'
             ].join(' ');
-            return '[data-theme="imersivo"][data-pele="' + p.id + '"] { ' + decl + ' }';
+            return '[data-pele="' + p.id + '"] { ' + decl + ' }';
         }).join('\n');
 
         let tag = document.getElementById('pele-vars');
@@ -86,8 +105,12 @@ window.Pele = (() => {
         const salvar = !opcoes || opcoes.salvar !== false;
         const novo = idValido(id);
 
+        const dados = porId(novo);
+
         atual = novo;
         document.documentElement.setAttribute('data-pele', novo);
+        /* a cena (planeta, oceano, luz, sol...) fica disponivel no CSS */
+        document.documentElement.setAttribute('data-cena', (dados && dados.cena) || '');
 
         if (salvar) {
             try { localStorage.setItem(CHAVE, novo); } catch (e) { /* modo privado */ }
@@ -95,7 +118,7 @@ window.Pele = (() => {
         }
 
         atualizarCaixas();
-        document.dispatchEvent(new CustomEvent('nexora:pele', { detail: { pele: novo, dados: porId(novo) } }));
+        document.dispatchEvent(new CustomEvent('nexora:pele', { detail: { pele: novo, dados: dados } }));
 
         if (window.lucide) lucide.createIcons();
         return novo;
@@ -141,6 +164,7 @@ window.Pele = (() => {
             const faixa = document.createElement('span');
             faixa.className = 'pele-faixa';
             faixa.style.background = 'linear-gradient(90deg, ' + p.accent + ' 0 50%, ' + p.accent2 + ' 50% 100%)';
+            faixa.style.boxShadow = '0 0 12px ' + rgba(p.accent, 0.25);
 
             const nome = document.createElement('strong');
             nome.textContent = p.nome;
