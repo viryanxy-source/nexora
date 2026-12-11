@@ -99,13 +99,20 @@ grant select, insert, update, delete on table public.perfis to anon, authenticat
 
 
 -- ============================================================
--- 5. Tema da interface do leitor
---    O tema escolhido (imersivo / leitor / sepia) fica na conta,
+-- 5. A interface do leitor
+--    O modo de leitura (imersivo / leitor / sepia) e a aparencia do
+--    universo (padrao / mare / orion) ficam na conta,
 --    para acompanhar o leitor em qualquer dispositivo.
 -- ============================================================
 alter table public.perfis add column if not exists tema text not null default 'imersivo';
 
-comment on column public.perfis.tema is 'Tema da interface escolhido pelo leitor: imersivo, leitor ou sepia.';
+comment on column public.perfis.tema is 'Modo de leitura escolhido pelo leitor: imersivo, leitor ou sepia.';
+
+-- 5b. A aparencia do universo (a "pele" do site)
+--    A cor de tudo: padrao (dourado e violeta), mare (agua) ou orion (luz).
+alter table public.perfis add column if not exists pele text not null default 'padrao';
+
+comment on column public.perfis.pele is 'Aparencia do universo escolhida pelo leitor: padrao, mare ou orion.';
 
 -- ============================================================
 -- 6. Progresso de leitura

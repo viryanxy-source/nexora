@@ -10,7 +10,8 @@ css/style.css               → Todo o estilo do site (inclui os temas)
 js/dados.js                 → Dados centralizados (personagens, estatísticas, criador)
 js/script.js                → Lógica do site (navegação, modais, favoritos, cookies, swipe do hero)
 js/auth.js                  → Área de conta (login/cadastro), recuperação de senha e favoritos na nuvem
-js/tema.js                  → Temas da interface (imersivo / leitor / sepia)
+js/tema.js                  → Modo de leitura (imersivo / leitor / sepia)
+js/pele.js                  → Aparência do universo (as trilhas: Nexora, Maré, Orion)
 js/config.js                → Chaves do Supabase + o endereço do site (siteUrl)
 js/splash.js                → Tela de abertura cinematográfica
 supabase.sql                → Estrutura do banco (todas as tabelas + segurança)
@@ -38,30 +39,74 @@ A navegação (barra lateral no desktop, menu no mobile) tem estas abas:
 | Biblioteca | `#page-library` | Leituras, Histórico e Favoritos |
 | **Minha Conta** | `#page-conta` | Um card único no estilo Marvel: login, cadastro e nome de exibição |
 | **Bestiário** | `#page-bestiario` | Catálogo de criaturas em ficha rápida (nome, imagem, arco, mundo, perigo, resumo) |
-| **Settings** | `#page-settings` | Só o seletor de tema (Imersivo, Leitor, Sépia) |
+| **Configurações** | `#page-settings` | Modo de leitura (Imersivo, Leitor, Sépia) + Aparência do universo (Nexora, Maré, Orion) |
 | Sobre | `#page-about` | Informações do projeto |
 
-## Temas da interface
+## Modo de leitura e aparência do universo
 
-O leitor escolhe como o site aparece. O botão circular fica **no topo da barra lateral**
-(entre o logo e a navegação), há um atalho **no menu do celular** e um seletor com as
-três opções na aba **Settings**.
+São **duas escolhas independentes**, ambas na aba **Configurações**:
 
-| Tema | Como é |
+| | O que é | Atributo |
+|---|---|---|
+| **Modo de leitura** | o conforto de quem lê: contraste, brilho e tipografia | `data-theme` |
+| **Aparência do universo** | a cor de tudo: a trilha que a jornada veste | `data-pele` |
+
+**Modo de leitura** — o que o site já chamava de "tema":
+
+| Modo | Como é |
 |---|---|
 | **Imersivo** | Roxo e dourado, brilhos, partículas de fundo (padrão) |
 | **Leitor** | Preto e branco, sem brilho, sem partículas, tipografia serifada para leitura |
 | **Sépia** | Leitura clássica de livro |
 
-O tema fica salvo em dois lugares: no `localStorage` (aplica na hora) e na tabela
-`perfis` do Supabase (coluna `tema`), então ele acompanha o leitor entre dispositivos.
-Quem não tem conta continua com o tema salvo no próprio navegador.
+O botão circular da barra lateral e o atalho do menu do celular saíram: agora o modo de
+leitura é só nas **Configurações**.
 
-**Como o tema funciona por baixo dos panos:** tudo no site é dirigido por variáveis CSS
-definidas em `:root` (`--accent`, `--accent-glow`, `--accent-2`, `--bg-color`…). Trocar de
-tema é só sobrescrever essas variáveis em `[data-theme="leitor"]` e afins — nenhum
-JavaScript por tela. Para criar um novo tema, copie um bloco desses e acrescente a
-variável em `:root`.
+**Aparência do universo** — as trilhas do site inteiro:
+
+| Trilha | Cor | Cena de abertura |
+|---|---|---|
+| **Nexora** | dourado e violeta | a nebulosa de sempre |
+| **Maré** | ciano e azul profundo | o oceano se move (gradientes em CSS, sem imagem) |
+| **Orion** | branco e dourado claro | a luz branca e angelical |
+
+No modo **Leitor** e **Sépia** a trilha fica desligada de propósito — a leitura continua
+neutra. Ela volta sozinha no modo Imersivo.
+
+A trilha é escolhida **na tela de abertura** (na primeira visita) e pode ser trocada depois
+em **Configurações → Aparência do universo**.
+
+O modo de leitura e a trilha ficam salvos em dois lugares: no `localStorage` (aplica na
+hora) e na tabela `perfis` do Supabase (colunas `tema` e `pele`), então acompanham o
+leitor entre dispositivos. Quem não tem conta continua com a preferência salva no próprio
+navegador.
+
+**Como funciona por baixo dos panos:** tudo no site é dirigido por variáveis CSS
+definidas em `:root` (`--accent`, `--accent-glow`, `--accent-2`, `--bg-color`…). Trocar o
+modo de leitura é sobrescrever essas variáveis em `[data-theme="leitor"]` e afins; a
+trilha é a mesma coisa, com o CSS gerado em tempo de execução por `js/pele.js` a partir
+de `js/dados.js`. Nenhum JavaScript por tela.
+
+### Criar uma trilha nova
+
+As trilhas ficam em `js/dados.js`. Para criar uma, é só acrescentar um objeto:
+
+```js
+{
+    id: "orion",
+    nome: "Orion",
+    resumo: "Sangue angelical: luz branca e silêncio.",
+    icone: "sun",
+    accent: "#fdf6e9",
+    accent2: "#ffd98a",
+    frase: "Nem toda luz precisa ser pedida."
+}
+```
+
+O CSS das cores é **gerado em tempo de execução** (`js/pele.js`), então não se mexe em
+`css/style.css` para criar uma trilha nova. A cena de abertura específica (o oceano da
+Maré, a luz da Orion) é CSS puro em `css/style.css` — para uma trilha com o próprio
+cenário, acrescente um bloco `[data-pele="seu-id"]`.
 
 ## Hero com swipe
 
@@ -99,8 +144,9 @@ Ele cria duas tabelas: `favoritos` (com as políticas de segurança/RLS que gara
 só veja os favoritos dele) e `perfis` (o **nome de exibição** escolhido por cada leitor).
 
 O `supabase.sql` também cria as tabelas `progresso` e `historico_leitura` (para guardar
-onde o leitor parou), o catálogo `personagens` (somente leitura) e a coluna `tema` em
-`perfis`. Tudo é idempotente: pode rodar de novo sem quebrar nada.
+onde o leitor parou), o catálogo `personagens` (somente leitura) e as colunas `tema`
+(modo de leitura) e `pele` (aparência do universo) em `perfis`. Tudo é idempotente: pode
+rodar de novo sem quebrar nada.
 
 > **Rodou uma versão antiga do script?** O `GRANT` das tabelas fica no fim do arquivo — sem ele o
 > site avisa `permission denied for table favoritos`. Se for o caso, rode só este bloco:

@@ -1125,19 +1125,10 @@ input:disabled + .toggle-slider {
 [data-theme="leitor"] .big-card p,
 [data-theme="leitor"] .char-card p { font-family: var(--font-leitor); }
 
-/* --- Botao de tema (barra lateral) --- */
-.tema-btn {
-    width: 38px; height: 38px; border-radius: 50%;
-    border: 1px solid var(--surface-border);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text-secondary);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; flex-shrink: 0; transition: all 0.3s ease;
-}
-.tema-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
-/* fica logo abaixo do logo: o banner de cookies (fixo no rodape) cobriria o fim da barra */
+/* O botao de tema da barra lateral foi para dentro das Configuracoes:
+   o modo de leitura agora vive so la (aba Configuracoes). */
 
-/* --- Seletor de tema (aba Minha Conta) --- */
+/* --- Seletor de modo de leitura (aba Configuracoes) --- */
 .tema-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
 .tema-opcao {
     border: 1px solid var(--surface-border);
@@ -1293,4 +1284,148 @@ input:disabled + .toggle-slider {
     .conta-hero-sub { margin-left: auto; margin-right: auto; }
     .conta-hero .auth-form, .conta-hero .auth-tabs { text-align: left; }
     .bestiario-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   PELE DO UNIVERSO (aparencia) + MODO DE LEITURA
+   ------------------------------------------------------------
+   Dois eixos independentes:
+     data-theme -> modo de leitura (conforto: contraste, brilho, tipografia)
+     data-pele  -> aparencia do universo (a cor de tudo)
+   O CSS das cores de cada pele e gerado em tempo de execucao
+   a partir de js/dados.js (ver js/pele.js).
+   ============================================================ */
+
+/* o dourado que alguns icones usavam nunca foi definido: agora ele
+   segue a cor de acento — e portanto a pele escolhida */
+:root { --gold-accent: var(--accent); }
+
+/* ---------- Tela de abertura por pele ---------- */
+
+/* Mare: o oceano se move (camadas de gradiente, sem imagem) */
+[data-pele="mare"] .splash-bg {
+    background-image:
+        radial-gradient(130% 90% at 50% 118%, rgba(56, 189, 248, .38), transparent 62%),
+        radial-gradient(90% 70% at 18% 108%, rgba(14, 165, 233, .30), transparent 66%),
+        radial-gradient(85% 70% at 84% 112%, rgba(2, 132, 199, .34), transparent 60%),
+        linear-gradient(180deg, #020814 0%, #05182b 52%, #01070f 100%);
+    background-size: 150% 150%, 140% 140%, 135% 135%, 100% 100%;
+    background-repeat: no-repeat;
+    opacity: 1;
+    animation: mareia 24s ease-in-out infinite alternate;
+}
+@keyframes mareia {
+    0%   { background-position: 0% 100%, 12% 96%, 88% 100%, 0 0; transform: scale(1.05); }
+    100% { background-position: 6% 84%, 0% 100%, 100% 90%, 0 0; transform: scale(1.14); }
+}
+/* as ondas: uma camada que desliza devagar na base da tela */
+[data-pele="mare"] .splash-bg::after {
+    content: '';
+    position: absolute; inset: auto 0 0 0; height: 42%;
+    background:
+        repeating-radial-gradient(140% 100% at 50% 130%, rgba(255, 255, 255, .05) 0 2px, transparent 2px 16px),
+        radial-gradient(120% 100% at 50% 130%, rgba(56, 189, 248, .22), transparent 60%);
+    animation: ondulacao 14s linear infinite;
+    pointer-events: none;
+}
+@keyframes ondulacao {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-14%, 0, 0); }
+}
+
+/* Orion: luz branca e angelical */
+[data-pele="orion"] .splash-bg {
+    background-image:
+        conic-gradient(from 200deg at 50% 36%, rgba(255, 255, 255, .14), transparent 16%, rgba(255, 236, 190, .12) 34%, transparent 56%, rgba(255, 255, 255, .10) 76%, transparent 94%),
+        radial-gradient(58% 44% at 50% 34%, rgba(255, 255, 255, .30), transparent 70%),
+        radial-gradient(40% 30% at 50% 30%, rgba(255, 217, 138, .18), transparent 72%),
+        linear-gradient(180deg, #0f0f12 0%, #191712 58%, #08080a 100%);
+    opacity: 1;
+    animation: brilhoOrion 28s linear infinite;
+}
+@keyframes brilhoOrion {
+    0%   { transform: scale(1.05) rotate(0deg); }
+    100% { transform: scale(1.13) rotate(9deg); }
+}
+
+/* ---------- Escolha da trilha na tela de abertura ---------- */
+.splash-trilhas {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    margin-top: 26px; max-width: 540px;
+}
+.splash-trilha {
+    display: inline-flex; align-items: center; gap: 9px;
+    border: 1px solid var(--surface-border);
+    background: rgba(255, 255, 255, .04);
+    border-radius: 999px; padding: 8px 16px 8px 10px;
+    color: var(--text-secondary); font: inherit; font-size: .86rem;
+    cursor: pointer; transition: all .25s ease; backdrop-filter: blur(6px);
+}
+.splash-trilha:hover { border-color: var(--accent-mid); color: var(--text-primary); transform: translateY(-2px); }
+.splash-trilha.ativo {
+    border-color: var(--accent); color: var(--text-primary);
+    background: var(--accent-soft); box-shadow: 0 0 20px var(--accent-glow);
+}
+.splash-trilha .pele-ponto { width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 12px currentColor; }
+.splash-subtitle { transition: color .45s ease; }
+#splash-screen.is-exiting .splash-trilhas { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+
+/* ---------- Aparencia do universo (aba Configuracoes) ---------- */
+.pele-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+.pele-opcao {
+    border: 1px solid var(--surface-border);
+    background: rgba(255, 255, 255, .03);
+    border-radius: 14px; padding: 12px 12px 14px;
+    text-align: left; cursor: pointer; transition: all .25s ease;
+    color: var(--text-secondary); font: inherit; overflow: hidden;
+}
+.pele-opcao:hover { border-color: var(--accent-mid); color: var(--text-primary); transform: translateY(-2px); }
+.pele-opcao.ativo {
+    border-color: var(--accent); color: var(--text-primary);
+    background: var(--accent-soft); box-shadow: 0 0 18px var(--accent-glow);
+}
+.pele-faixa { display: block; height: 8px; border-radius: 999px; margin-bottom: 10px; }
+.pele-opcao strong { display: block; font-size: .9rem; font-weight: 600; }
+.pele-opcao .pele-desc { display: block; font-size: .73rem; opacity: .72; margin-top: 3px; line-height: 1.45; }
+@media (max-width: 620px) { .pele-grade { grid-template-columns: 1fr; } }
+
+/* ---------- A aba ativa acompanha a pele ---------- */
+.nav-icons a.active { box-shadow: 0 0 16px var(--accent-glow); }
+.mobile-menu a.active { color: var(--accent); border-left: 2px solid var(--accent); padding-left: 12px; }
+
+/* ---------- Contagem do proximo lancamento ---------- */
+.launch-data { color: var(--accent); font-weight: 600; margin-top: 14px; letter-spacing: .03em; }
+.launch-contagem { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.contagem {
+    min-width: 76px; padding: 12px 8px;
+    border: 1px solid var(--surface-border); border-radius: 14px;
+    background: rgba(255, 255, 255, .03);
+}
+.contagem strong {
+    display: block; font-family: 'Cinzel', serif; font-size: 1.55rem;
+    color: var(--text-primary); font-variant-numeric: tabular-nums;
+}
+.contagem span { font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+.launch-fim { color: var(--accent); font-weight: 600; }
+
+/* ---------- Configuracoes: dois blocos ---------- */
+.settings-layout { display: grid; grid-template-columns: minmax(320px, 620px); justify-content: center; gap: 22px; }
+
+/* ---------- Minha Conta: card mais enxuto ---------- */
+.conta-hero { padding: 34px 36px; gap: 34px; grid-template-columns: minmax(190px, 250px) 1fr; }
+.conta-hero-art svg { width: 108px; height: 108px; }
+.conta-hero-title { font-size: clamp(1.7rem, 3.4vw, 2.6rem); margin: 12px 0 8px; }
+.conta-hero-sub { margin-bottom: 20px; font-size: .95rem; }
+.conta-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.conta-acoes .auth-submit { flex: 1 1 auto; width: auto; }
+.conta-acoes .auth-logout { flex: 0 0 auto; width: auto; margin: 0; padding: 12px 20px; }
+
+@media (max-width: 1024px) {
+    .conta-hero {
+        grid-template-columns: 1fr;
+        padding: 26px 20px; gap: 20px; text-align: center;
+    }
+    .conta-hero-art svg { width: 84px; height: 84px; }
+    .conta-hero .auth-form, .conta-hero .auth-tabs { text-align: left; }
+    .conta-acoes .auth-submit, .conta-acoes .auth-logout { flex: 1 1 100%; width: 100%; }
 }

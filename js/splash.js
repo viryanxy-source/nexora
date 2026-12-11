@@ -113,9 +113,77 @@
        O título em letras e a régua sempre — o CSS desliga só a
        animação no modo "movimento reduzido", mas o layout é o mesmo.
        --------------------------------------------------------- */
+    /* ---------------------------------------------------------
+       4.4 TRILHAS — a aparência do universo escolhida no começo
+       O leitor escolhe a cor do site aqui (na primeira visita).
+       Depois a escolha fica salva e o site já nasce nela.
+       --------------------------------------------------------- */
+    var trilhasBox = splash.querySelector(".splash-trilhas");
+    var splashSubtitle = splash.querySelector(".splash-subtitle");
+
+    function marcarTrilha(id) {
+        if (!trilhasBox) return;
+        trilhasBox.querySelectorAll("[data-splash-pele]").forEach(function (b) {
+            var ativo = b.getAttribute("data-splash-pele") === id;
+            b.classList.toggle("ativo", ativo);
+            b.setAttribute("aria-pressed", ativo ? "true" : "false");
+        });
+        if (window.Pele && splashSubtitle) {
+            var p = window.Pele.porId(id);
+            if (p && p.frase) splashSubtitle.textContent = '"' + p.frase + '"';
+        }
+    }
+
+    function montarTrilhas() {
+        if (!trilhasBox || !window.Pele || typeof window.Pele.lista !== "function") return;
+        var lista = window.Pele.lista();
+        if (!lista.length) return;
+
+        trilhasBox.innerHTML = "";
+        lista.forEach(function (p) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "splash-trilha";
+            b.setAttribute("data-splash-pele", p.id);
+            b.setAttribute("aria-pressed", "false");
+
+            var ponto = document.createElement("span");
+            ponto.className = "pele-ponto";
+            ponto.style.background = p.accent;
+            ponto.style.color = p.accent;
+
+            var nome = document.createElement("span");
+            nome.textContent = p.nome;
+
+            b.appendChild(ponto);
+            b.appendChild(nome);
+            b.addEventListener("click", function () {
+                if (window.Pele) window.Pele.aplicar(p.id);
+            });
+            trilhasBox.appendChild(b);
+        });
+
+        marcarTrilha(window.Pele.atualPele());
+    }
+
+    /* a pele escolhida troca a frase e a cor da tela ao vivo */
+    document.addEventListener("nexora:pele", function (e) {
+        var id = (e.detail && e.detail.pele) ? e.detail.pele
+            : (window.Pele ? window.Pele.atualPele() : "padrao");
+        marcarTrilha(id);
+    });
+
+    /* quem já escolheu uma trilha não vê a escolha de novo */
+    try {
+        if (trilhasBox && window.Pele && window.Pele.temPeleSalva && window.Pele.temPeleSalva()) {
+            trilhasBox.style.display = "none";
+        }
+    } catch (e) { /* ignora */ }
+
     buildLayers();
     buildTitle();
     buildRule();
+    montarTrilhas();
 
     /* as partículas do site ficam atrás do splash — não vale a pena
        rodar um canvas a 60fps escondido. Ligamos depois da abertura. */

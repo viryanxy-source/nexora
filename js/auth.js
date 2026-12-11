@@ -211,7 +211,7 @@ const Auth = (() => {
 
         const { data, error } = await client
             .from('perfis')
-            .select('id, nome, tema')
+            .select('id, nome, tema, pele')
             .eq('id', user.id)
             .maybeSingle();
 
@@ -227,6 +227,11 @@ const Auth = (() => {
             if (data.tema && window.Tema && typeof window.Tema.aplicarDaConta === 'function') {
                 window.Tema.aplicarDaConta(data.tema);
             }
+            /* a pele do universo tambem vem da conta (a do navegador e a
+               mesma, mas a da conta ganha quando o leitor entra) */
+            if (data.pele && window.Pele && typeof window.Pele.aplicarDaConta === 'function') {
+                window.Pele.aplicarDaConta(data.pele);
+            }
         } else {
             perfil = await salvarNome(nomePadrao(), true);
         }
@@ -241,8 +246,8 @@ const Auth = (() => {
 
         const { data, error } = await client
             .from('perfis')
-            .upsert({ id: user.id, nome: limpo, tema: temaAtual() }, { onConflict: 'id' })
-            .select('id, nome, tema')
+            .upsert({ id: user.id, nome: limpo, tema: temaAtual(), pele: peleAtual() }, { onConflict: 'id' })
+            .select('id, nome, tema, pele')
             .single();
 
         if (error) {
@@ -265,8 +270,8 @@ const Auth = (() => {
         if (!client || !user) return null;
         const { data, error } = await client
             .from('perfis')
-            .upsert({ id: user.id, nome: (perfil && perfil.nome) || '', tema: tema || 'imersivo' }, { onConflict: 'id' })
-            .select('id, nome, tema')
+            .upsert({ id: user.id, nome: (perfil && perfil.nome) || '', tema: tema || 'imersivo', pele: peleAtual() }, { onConflict: 'id' })
+            .select('id, nome, tema, pele')
             .single();
         if (error) {
             console.warn('[Nexora] salvar tema:', error.message);
@@ -274,6 +279,30 @@ const Auth = (() => {
         }
         perfil = data;
         return perfil;
+    }
+
+    /* A pele do universo escolhida pelo leitor tambem fica na conta. */
+    async function salvarPele(pele) {
+        if (!client || !user) return null;
+        const { data, error } = await client
+            .from('perfis')
+            .upsert({ id: user.id, nome: (perfil && perfil.nome) || '', tema: temaAtual(), pele: pele || 'padrao' }, { onConflict: 'id' })
+            .select('id, nome, tema, pele')
+            .single();
+        if (error) {
+            console.warn('[Nexora] salvar pele:', error.message);
+            return null;
+        }
+        perfil = data;
+        return perfil;
+    }
+
+    /* pele atual, sem depender da ordem de carregamento do pele.js */
+    function peleAtual() {
+        try {
+            if (window.Pele && typeof window.Pele.atualPele === 'function') return window.Pele.atualPele();
+        } catch (e) { /* ignora */ }
+        return 'padrao';
     }
 
     /* tema atual, sem depender da ordem de carregamento do tema.js */
@@ -287,7 +316,8 @@ const Auth = (() => {
     const Perfil = {
         carregar: carregarPerfil,
         salvar: salvarNome,
-        salvarTema: salvarTema
+        salvarTema: salvarTema,
+        salvarPele: salvarPele
     };
 
     /* ---------- favoritos ---------- */

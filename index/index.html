@@ -17,8 +17,13 @@
                 var t = localStorage.getItem('nexora_tema') || 'imersivo';
                 if (['imersivo', 'leitor', 'sepia'].indexOf(t) === -1) t = 'imersivo';
                 document.documentElement.setAttribute('data-theme', t);
+                /* a pele do universo (a cor): aplicada antes da primeira pintura */
+                var p = localStorage.getItem('nexora_pele') || 'padrao';
+                if (!/^[a-z0-9-]+$/.test(p)) p = 'padrao';
+                document.documentElement.setAttribute('data-pele', p);
             } catch (e) {
                 document.documentElement.setAttribute('data-theme', 'imersivo');
+                document.documentElement.setAttribute('data-pele', 'padrao');
             }
         })();
     </script>
@@ -42,26 +47,25 @@
     <h1 class="splash-title">NEXORA</h1>
     <p class="splash-subtitle">"Onde os heróis não são perfeitos; eles sobrevivem."</p>
     <button class="btn-start" onclick="entrarNoUniverso()">Iniciar Jornada</button>
+    <div class="splash-trilhas" id="splash-trilhas" role="group" aria-label="Escolha a aparência do universo"></div>
     </div>
 </div>
 <div class="mobile-menu" id="mobileMenu">
     <button class="close-btn" onclick="toggleMenu()" aria-label="Fechar menu"><i data-lucide="x" size="28"></i></button>
-    <a onclick="toggleMenu(); switchPage('home')"><i data-lucide="home" size="18"></i> Início</a>
-    <a onclick="toggleMenu(); switchPage('history')"><i data-lucide="book" size="18"></i> Jornada</a>
-    <a onclick="toggleMenu(); switchPage('bestiario')"><i data-lucide="flame" size="18"></i> Bestiário</a>
-    <a onclick="toggleMenu(); switchPage('creator')"><i data-lucide="user" size="18"></i> O Criador</a>
-    <a onclick="toggleMenu(); switchPage('library')"><i data-lucide="library" size="18"></i> Biblioteca</a>
-    <a onclick="toggleMenu(); switchPage('conta')"><i data-lucide="circle-user-round" size="18"></i> Minha Conta</a>
-    <a onclick="toggleMenu(); switchPage('settings')"><i data-lucide="sliders-horizontal" size="18"></i> Settings</a>
-    <a onclick="toggleMenu(); switchPage('about')"><i data-lucide="info" size="18"></i> Sobre o Projeto</a>
-    <a onclick="toggleMenu(); if (window.Tema) Tema.alternar();"><i data-lucide="palette" size="18"></i> Mudar o tema</a>
+    <a data-nav="home" onclick="toggleMenu(); switchPage('home')"><i data-lucide="home" size="18"></i> Início</a>
+    <a data-nav="history" onclick="toggleMenu(); switchPage('history')"><i data-lucide="book" size="18"></i> Jornada</a>
+    <a data-nav="bestiario" onclick="toggleMenu(); switchPage('bestiario')"><i data-lucide="flame" size="18"></i> Bestiário</a>
+    <a data-nav="creator" onclick="toggleMenu(); switchPage('creator')"><i data-lucide="user" size="18"></i> O Criador</a>
+    <a data-nav="library" onclick="toggleMenu(); switchPage('library')"><i data-lucide="library" size="18"></i> Biblioteca</a>
+    <a data-nav="conta" onclick="toggleMenu(); switchPage('conta')"><i data-lucide="circle-user-round" size="18"></i> Minha Conta</a>
+    <a data-nav="settings" onclick="toggleMenu(); switchPage('settings')"><i data-lucide="sliders-horizontal" size="18"></i> Configurações</a>
+    <a data-nav="about" onclick="toggleMenu(); switchPage('about')"><i data-lucide="info" size="18"></i> Sobre o Projeto</a>
 </div>
 <div class="app-container" data-splash-content>
     <aside class="sidebar">
         <div class="logo-icon" onclick="switchPage('home')" role="button" aria-label="Ir para início">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6"/></svg>
         </div>
-        <button class="tema-btn" type="button" data-tema-btn aria-label="Mudar o tema" title="Mudar o tema"><i data-lucide="sparkles" size="18"></i></button>
         <button class="account-btn sidebar-account" type="button" data-account-btn aria-label="Entrar na minha conta" title="Entrar na minha conta"><i data-lucide="user" size="18"></i></button>
         <nav class="nav-icons" aria-label="Navegação principal">
             <a onclick="switchPage('home')" data-nav="home" class="active" aria-label="Início"><i data-lucide="home"></i></a>
@@ -70,7 +74,7 @@
             <a onclick="switchPage('creator')" data-nav="creator" aria-label="Criador"><i data-lucide="user"></i></a>
             <a onclick="switchPage('library')" data-nav="library" aria-label="Biblioteca"><i data-lucide="library"></i></a>
             <a onclick="switchPage('conta')" data-nav="conta" aria-label="Minha Conta"><i data-lucide="circle-user-round"></i></a>
-            <a onclick="switchPage('settings')" data-nav="settings" aria-label="Settings"><i data-lucide="sliders-horizontal"></i></a>
+            <a onclick="switchPage('settings')" data-nav="settings" aria-label="Configurações"><i data-lucide="sliders-horizontal"></i></a>
             <a onclick="switchPage('about')" data-nav="about" aria-label="Sobre"><i data-lucide="info"></i></a>
         </nav>
     </aside>
@@ -263,7 +267,7 @@
                 <div class="conta-hero-body">
                     <span class="conta-hero-tag"><i data-lucide="sparkles" size="14"></i> Seu passe de leitor</span>
                     <h2 class="conta-hero-title">Minha Conta</h2>
-                    <p class="conta-hero-sub">Entre no Nexora para levar seus favoritos, seu progresso de leitura e o tema escolhido para qualquer dispositivo.</p>
+                    <p class="conta-hero-sub">Favoritos, progresso e preferências viajam com você.</p>
     <div class="conta-card animate-in" id="conta-auth-view-guest">
                         <h2 class="auth-title" id="conta-auth-title">Acesso ao Universo</h2>
                         <p class="auth-subtitle" id="conta-auth-subtitle">Entre para sincronizar seus favoritos entre os dispositivos.</p>
@@ -299,7 +303,6 @@
                         <p class="auth-note"><i data-lucide="shield-check" size="14"></i> Sua senha fica no servidor do Supabase. O Nexora nunca vê sua senha.</p>
                     </div>
     <div class="conta-card animate-in" id="conta-auth-view-user" hidden>
-                        <h2 class="auth-title">Minha Conta</h2>
                         <div class="auth-user">
                             <div class="auth-avatar" id="conta-auth-avatar">N</div>
                             <div class="auth-user-info">
@@ -307,7 +310,6 @@
                                 <span id="conta-auth-user-email"></span>
                             </div>
                         </div>
-                        <p class="auth-subtitle">Seus favoritos agora são salvos na nuvem e aparecem em qualquer dispositivo em que você entrar.</p>
 
                         <!-- Nome de exibição do leitor -->
                         <form id="conta-perfil-form" class="auth-form" novalidate>
@@ -316,10 +318,11 @@
                                 <input type="text" id="conta-perfil-nome" placeholder="Como quer ser chamado" maxlength="60" autocomplete="nickname">
                             </label>
                             <div class="auth-message" id="conta-perfil-message" role="status" aria-live="polite"></div>
-                            <button type="submit" class="btn-primary auth-submit" id="conta-perfil-submit">Salvar nome</button>
+                            <div class="conta-acoes">
+                                <button type="submit" class="btn-primary auth-submit" id="conta-perfil-submit">Salvar nome</button>
+                                <button type="button" class="auth-logout" id="conta-auth-logout">Sair da conta</button>
+                            </div>
                         </form>
-
-                        <button type="button" class="auth-logout" id="conta-auth-logout">Sair da conta</button>
                     </div>
                 </div>
             </div>
@@ -331,30 +334,36 @@
 <div id="page-settings" class="page-section">
             <div class="page-header">
                 <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
-                <h1 class="page-title">Settings</h1>
+                <h1 class="page-title">Configurações</h1>
             </div>
+            <p class="page-lead">Duas escolhas independentes: como o site se comporta para você ler e a cor do universo que você percorre.</p>
             <div class="settings-layout">
-    <div class="conta-card animate-in" id="conta-tema-card">
-                        <h3 class="conta-card-title"><i data-lucide="palette"></i> Tema da Interface</h3>
-                        <p class="auth-subtitle" style="margin-bottom: 18px;">Escolha como o Nexora aparece para você. A escolha fica salva neste navegador e, se você entrar na conta, ela acompanha você em outros dispositivos.</p>
-                        <div class="tema-grade" role="group" aria-label="Escolher tema">
-                            <button type="button" class="tema-opcao" data-tema-opcao="imersivo" aria-pressed="true">
-                                <span class="tema-icone"><i data-lucide="sparkles" size="20"></i></span>
-                                <strong>Imersivo</strong>
-                                <span>Roxo e dourado</span>
-                            </button>
-                            <button type="button" class="tema-opcao" data-tema-opcao="leitor" aria-pressed="false">
-                                <span class="tema-icone"><i data-lucide="book-open" size="20"></i></span>
-                                <strong>Leitor</strong>
-                                <span>Preto e branco</span>
-                            </button>
-                            <button type="button" class="tema-opcao" data-tema-opcao="sepia" aria-pressed="false">
-                                <span class="tema-icone"><i data-lucide="feather" size="20"></i></span>
-                                <strong>Sépia</strong>
-                                <span>Leitura clássica</span>
-                            </button>
-                        </div>
+                <div class="conta-card animate-in" id="conta-modo-card">
+                    <h3 class="conta-card-title"><i data-lucide="book-open"></i> Modo de leitura</h3>
+                    <p class="auth-subtitle" style="margin-bottom: 18px;">Contraste, brilho e tipografia — o conforto de quem está lendo. Fica salvo neste navegador e, se você entrar na conta, acompanha você em outros dispositivos.</p>
+                    <div class="tema-grade" role="group" aria-label="Escolher modo de leitura">
+                        <button type="button" class="tema-opcao" data-tema-opcao="imersivo" aria-pressed="true">
+                            <span class="tema-icone"><i data-lucide="sparkles" size="20"></i></span>
+                            <strong>Imersivo</strong>
+                            <span>Com brilho e partículas</span>
+                        </button>
+                        <button type="button" class="tema-opcao" data-tema-opcao="leitor" aria-pressed="false">
+                            <span class="tema-icone"><i data-lucide="book-open" size="20"></i></span>
+                            <strong>Leitor</strong>
+                            <span>Preto e branco</span>
+                        </button>
+                        <button type="button" class="tema-opcao" data-tema-opcao="sepia" aria-pressed="false">
+                            <span class="tema-icone"><i data-lucide="feather" size="20"></i></span>
+                            <strong>Sépia</strong>
+                            <span>Leitura clássica</span>
+                        </button>
                     </div>
+                </div>
+                <div class="conta-card animate-in" id="conta-pele-card">
+                    <h3 class="conta-card-title"><i data-lucide="palette"></i> Aparência do universo</h3>
+                    <p class="auth-subtitle" style="margin-bottom: 18px;">A cor de tudo: a interface que a sua jornada veste. Cada trilha troca a cor do site inteiro — e a tela de abertura junto.</p>
+                    <div class="pele-grade" id="pele-grade" role="group" aria-label="Escolher aparência do universo"></div>
+                </div>
             </div>
         </div>
 
@@ -377,7 +386,7 @@
         <div class="creator-info" style="grid-column: 1 / -1;">
             <div class="info-block animate-in">
                 <h3><i data-lucide="user"></i> O que coletamos</h3>
-                <p style="color: var(--text-secondary); line-height: 1.8;">Se você criar uma conta, guardamos: <strong>e-mail</strong>, <strong>senha</strong> (processada e mantida pelo Supabase — o Nexora nunca vê a sua senha), <strong>nome de exibição</strong> escolhido por você, <strong>favoritos</strong>, <strong>progresso de leitura</strong> e <strong>tema da interface</strong>. Se você entrar com o Google, o Google também recebe os dados do seu perfil conforme a política dele.</p>
+                <p style="color: var(--text-secondary); line-height: 1.8;">Se você criar uma conta, guardamos: <strong>e-mail</strong>, <strong>senha</strong> (processada e mantida pelo Supabase — o Nexora nunca vê a sua senha), <strong>nome de exibição</strong> escolhido por você, <strong>favoritos</strong>, <strong>progresso de leitura</strong>, <strong>modo de leitura</strong> e a <strong>aparência do universo</strong>. Se você entrar com o Google, o Google também recebe os dados do seu perfil conforme a política dele.</p>
             </div>
             <div class="info-block animate-in">
                 <h3><i data-lucide="database"></i> Onde os dados ficam</h3>
@@ -393,7 +402,7 @@
             </div>
             <div class="info-block animate-in">
                 <h3><i data-lucide="hard-drive"></i> O que fica no seu navegador</h3>
-                <p style="color: var(--text-secondary); line-height: 1.8;">Usamos o <strong>armazenamento local (localStorage)</strong> do navegador para guardar o tema escolhido, a sua decisão sobre cookies e — enquanto você não estiver com conta — os favoritos. Esses dados ficam no seu dispositivo e você pode apagá-los limpando os dados do site.</p>
+                <p style="color: var(--text-secondary); line-height: 1.8;">Usamos o <strong>armazenamento local (localStorage)</strong> do navegador para guardar o modo de leitura e a aparência escolhidos, a sua decisão sobre cookies e — enquanto você não estiver com conta — os favoritos. Esses dados ficam no seu dispositivo e você pode apagá-los limpando os dados do site.</p>
             </div>
             <div class="info-block animate-in">
                 <h3><i data-lucide="mail"></i> Contato</h3>
@@ -638,7 +647,7 @@
                         <span class="toggle-slider"></span>
                     </label>
                 </div>
-                <p>Permitem personalizar sua experiência, como lembrar suas escolhas de tema e idioma.</p>
+                <p>Permitem personalizar sua experiência, como lembrar suas escolhas de modo de leitura, aparência e idioma.</p>
             </div>
 
             <div class="cookie-category">
@@ -684,6 +693,7 @@
     <!-- Configuração e área de conta (Supabase) -->
     <script src="../js/config.js"></script>
     <script src="../js/tema.js"></script>
+    <script src="../js/pele.js"></script>
     <script src="../js/auth.js"></script>
 
     <script src="../js/script.js"></script>
