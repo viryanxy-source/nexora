@@ -6,9 +6,45 @@ const DADOS = {
         progresso: 15
     },
     proximoLancamento: {
-        titulo: "Nenhum lançamento pendente no momento.",
-        descricao: "O criador está tecendo novas histórias."
+        titulo: "O próximo capítulo do Nexora",
+        descricao: "O relógio do universo começa a contar.",
+        /* Data e hora do lancamento (ISO, fuso de Sao Paulo). */
+        data: "2027-01-01T19:00:00-03:00"
     },
+    /* As interfaces do universo — a "pele" do site.
+       Cada pele traz a paleta (accent/accent2) e a frase de abertura.
+       Para criar uma pele nova basta acrescentar um objeto aqui: o CSS
+       das cores e gerado em tempo de execucao (js/pele.js), entao
+       nada mais precisa ser alterado no resto do site. */
+    peles: [
+        {
+            id: "padrao",
+            nome: "Nexora",
+            resumo: "Dourado e violeta — o universo como ele e.",
+            icone: "sparkles",
+            accent: "#d4af37",
+            accent2: "#7c3aed",
+            frase: "Onde os heróis não são perfeitos; eles sobrevivem."
+        },
+        {
+            id: "mare",
+            nome: "Maré",
+            resumo: "Agua profunda, corrente e silencio.",
+            icone: "waves",
+            accent: "#38bdf8",
+            accent2: "#1e40af",
+            frase: "Debaixo de cada mundo, a mesma maré."
+        },
+        {
+            id: "orion",
+            nome: "Orion",
+            resumo: "Sangue angelical: luz branca e silencio.",
+            icone: "sun",
+            accent: "#fdf6e9",
+            accent2: "#ffd98a",
+            frase: "Nem toda luz precisa ser pedida."
+        }
+    ],
     criador: {
         nome: "Victor Ryan Severino de Morais",
         idade: 19,

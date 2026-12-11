@@ -41,7 +41,10 @@
                     <i data-lucide="clock" size="32" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
                     <h3>Próximo Lançamento</h3>
                     <p style="margin-top: 10px;">${DADOS.proximoLancamento.titulo}<br>${DADOS.proximoLancamento.descricao}</p>
+                    <p class="launch-data" id="launch-data"></p>
+                    <div class="launch-contagem" id="launch-contagem"></div>
                 `;
+                iniciarContagem();
             }
 
             // 4. Preencher Dados do Criador
@@ -209,6 +212,11 @@ async function toggleFavModal() {
             const abaAtiva = NAV_PAI[pageId] || pageId;
             document.querySelectorAll('.nav-icons a[data-nav]').forEach(link => {
                 if (link.dataset.nav === abaAtiva) link.classList.add('active');
+            });
+
+            // O menu do celular acompanha a aba aberta (mesma cor de destaque)
+            document.querySelectorAll('.mobile-menu a[data-nav]').forEach(link => {
+                link.classList.toggle('active', link.dataset.nav === abaAtiva);
             });
 
             /* Os favoritos vivem so na aba Biblioteca: a aba Minha Conta
@@ -636,8 +644,61 @@ function iniciarParticulas() {
     });
 }
 
-/* a cor das particulas acompanha o tema escolhido pelo leitor */
+/* ---------- Contagem regressiva do proximo lancamento ---------- */
+let timerLancamento = null;
+
+function iniciarContagem() {
+    if (timerLancamento) { clearInterval(timerLancamento); timerLancamento = null; }
+
+    const alvo = document.getElementById('launch-contagem');
+    const dataEl = document.getElementById('launch-data');
+    const lancamento = (typeof DADOS !== 'undefined' && DADOS.proximoLancamento) || null;
+    if (!alvo || !lancamento || !lancamento.data) return;
+
+    const fim = new Date(lancamento.data);
+    if (isNaN(fim.getTime())) return;
+
+    if (dataEl) {
+        /* fuso fixo em Sao Paulo: o lancamento e sempre as 19:00 do
+           horario de Brasil, e nao do fuso de quem esta olhando */
+        dataEl.textContent = fim.toLocaleString('pt-BR', {
+            day: '2-digit', month: 'long', year: 'numeric',
+            hour: '2-digit', minute: '2-digit',
+            timeZone: 'America/Sao_Paulo'
+        });
+    }
+
+    function tick() {
+        const falta = fim.getTime() - Date.now();
+        if (falta <= 0) {
+            alvo.innerHTML = '<span class="launch-fim">O lançamento chegou — o universo está aberto.</span>';
+            if (timerLancamento) { clearInterval(timerLancamento); timerLancamento = null; }
+            return;
+        }
+        const dias = Math.floor(falta / 86400000);
+        const horas = Math.floor(falta / 3600000) % 24;
+        const minutos = Math.floor(falta / 60000) % 60;
+        const segundos = Math.floor(falta / 1000) % 60;
+        const dois = (n) => String(n).padStart(2, '0');
+        alvo.innerHTML =
+            '<div class="contagem"><strong>' + dias + '</strong><span>dias</span></div>' +
+            '<div class="contagem"><strong>' + dois(horas) + '</strong><span>horas</span></div>' +
+            '<div class="contagem"><strong>' + dois(minutos) + '</strong><span>min</span></div>' +
+            '<div class="contagem"><strong>' + dois(segundos) + '</strong><span>seg</span></div>';
+    }
+
+    tick();
+    timerLancamento = setInterval(tick, 1000);
+}
+
+/* a cor das particulas acompanha o modo de leitura e a pele escolhida */
 document.addEventListener('nexora:tema', () => {
+    const p = document.getElementById('particles-js');
+    if (p) p.style.display = '';
+    iniciarParticulas();
+});
+
+document.addEventListener('nexora:pele', () => {
     const p = document.getElementById('particles-js');
     if (p) p.style.display = '';
     iniciarParticulas();

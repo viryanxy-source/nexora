@@ -1,16 +1,21 @@
 /* ============================================
-   NEXORA — TEMAS DA INTERFACE
+   NEXORA — MODOS DE LEITURA
    ------------------------------------------------------------
    O site inteiro e dirigido por variaveis de CSS (ver :root em
-   css/style.css). Trocar de tema = trocar o atributo data-theme
+   css/style.css). Trocar de modo = trocar o atributo data-theme
    do <html> e sobrescrever as variaveis. Nenhum JS por tela.
 
-   Temas:
+   Aqui mora o CONFORTO de quem le:
      imersivo  -> roxo + dourado, brilhos, particulas (padrao)
      leitor    -> preto e branco, silencioso, tipografia de leitura
      sepia     -> leitura classica de livro
 
-   O tema fica salvo em duas pontas:
+   A IDENTIDADE visual (a cor do universo) e outra coisa: mora em
+   js/pele.js e no atributo data-pele. As duas escolhas sao
+   independentes — no modo leitor e sepia a pele fica desligada,
+   para a leitura continuar neutra.
+
+   O modo fica salvo em duas pontas:
      - localStorage (instantaneo, mesmo sem conta)
      - tabela "perfis" do Supabase (segue o leitor entre dispositivos)
 
@@ -96,12 +101,12 @@ window.Tema = (() => {
 
     function atualizarBotoes() {
         const rotulos = {
-            imersivo: 'Tema imersivo — clique para o modo leitor',
-            leitor: 'Tema leitor — clique para o tema sepia',
-            sepia: 'Tema sepia — clique para o tema imersivo'
+            imersivo: 'Modo imersivo — clique para o modo leitor',
+            leitor: 'Modo leitor — clique para o modo sepia',
+            sepia: 'Modo sepia — clique para o modo imersivo'
         };
         const icones = { imersivo: 'sparkles', leitor: 'book-open', sepia: 'feather' };
-        const texto = rotulos[atual] || 'Mudar o tema';
+        const texto = rotulos[atual] || 'Mudar o modo de leitura';
 
         document.querySelectorAll('[data-tema-btn]').forEach(b => {
             b.setAttribute('title', texto);
