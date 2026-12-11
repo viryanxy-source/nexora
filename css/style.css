@@ -1395,14 +1395,14 @@ input:disabled + .toggle-slider {
 
 /* ---------- Contagem do proximo lancamento ---------- */
 .launch-data { color: var(--accent); font-weight: 600; margin-top: 14px; letter-spacing: .03em; }
-.launch-contagem { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.launch-contagem { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
 .contagem {
-    min-width: 76px; padding: 12px 8px;
+    min-width: 62px; flex: 1 1 62px; max-width: 92px; padding: 11px 6px;
     border: 1px solid var(--surface-border); border-radius: 14px;
     background: rgba(255, 255, 255, .03);
 }
 .contagem strong {
-    display: block; font-family: 'Cinzel', serif; font-size: 1.55rem;
+    display: block; font-family: 'Cinzel', serif; font-size: 1.45rem;
     color: var(--text-primary); font-variant-numeric: tabular-nums;
 }
 .contagem span { font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
