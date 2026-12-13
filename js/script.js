@@ -288,54 +288,154 @@ function urlImagemSegura(valor) {
 function renderizarBestiario() {
     const container = document.getElementById('bestiario-container');
     if (!container || !DADOS.bestiario) return;
+    const categorias = DADOS.bestiarioCategorias || [{ id: 'entidades', nome: 'Entidades', selado: false }];
+    let categoriaAtual = 'entidades';
     container.innerHTML = '';
-    DADOS.bestiario.forEach((criatura, index) => {
-        const card = document.createElement('article');
-        card.className = 'bestiario-card animate-in';
-        card.style.animationDelay = (index * 0.1) + 's';
 
-        const img = document.createElement('img');
-        img.className = 'bestiario-img';
-        const imgUrl = urlImagemSegura(criatura.imagem);
-        if (imgUrl) img.src = imgUrl;
-        img.alt = 'Ficha de ' + (criatura.nome || 'criatura');
-        img.loading = 'lazy';
+    const blocos = document.createElement('div');
+    blocos.className = 'bestiario-blocos';
+    const palco = document.createElement('div');
+    palco.className = 'bestiario-palco';
 
-        const corpo = document.createElement('div');
-        corpo.className = 'bestiario-corpo';
-
-        const topo = document.createElement('div');
-        topo.className = 'bestiario-topo';
-        const nome = document.createElement('h3');
-        nome.textContent = criatura.nome || '';
-        const perigo = document.createElement('span');
-        perigo.className = 'bestiario-perigo ' + (criatura.classe || '');
-        perigo.textContent = criatura.perigo || 'Desconhecido';
-        topo.appendChild(nome);
-        topo.appendChild(perigo);
-
-        const meta = document.createElement('div');
-        meta.className = 'bestiario-meta';
-        [['Arco', criatura.arco], ['Mundo', criatura.mundo]].forEach(function (par) {
-            if (!par[1]) return;
-            const chip = document.createElement('span');
-            chip.className = 'bestiario-chip';
-            chip.textContent = par[0] + ': ' + par[1];
-            meta.appendChild(chip);
+    function desenharPalco() {
+        palco.innerHTML = '';
+        const cat = categorias.find(c => c.id === categoriaAtual) || categorias[0];
+        const criaturas = DADOS.bestiario.filter(c => (c.categoria || 'entidades') === categoriaAtual);
+        if (cat.selado || criaturas.length === 0) {
+            const selo = document.createElement('div');
+            selo.className = 'bestiario-selado';
+            selo.innerHTML = '<div class="bestiario-selo-icone">✦</div><h3>Selado</h3><p>Ainda não é hora de olhar para este lado do universo.</p><span>Em breve</span>';
+            palco.appendChild(selo);
+            return;
+        }
+        const dica = document.createElement('p');
+        dica.className = 'bestiario-dica';
+        dica.textContent = 'Arraste para o lado. Toque numa ilustração para revelar.';
+        palco.appendChild(dica);
+        const trilho = document.createElement('div');
+        trilho.className = 'bestiario-trilho';
+        criaturas.forEach((criatura) => {
+            const card = document.createElement('article');
+            card.className = 'bestiario-misterio';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bestiario-arte';
+            btn.setAttribute('aria-label', 'Revelar criatura');
+            btn.setAttribute('aria-expanded', 'false');
+            const img = document.createElement('img');
+            const imgUrl = urlImagemSegura(criatura.imagem);
+            if (imgUrl) img.src = imgUrl;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.draggable = false;
+            const veu = document.createElement('span');
+            veu.className = 'bestiario-veu';
+            veu.textContent = 'Toque para revelar';
+            btn.appendChild(img); btn.appendChild(veu);
+            const ficha = document.createElement('div');
+            ficha.className = 'bestiario-revelado';
+            ficha.hidden = true;
+            const topo = document.createElement('div'); topo.className = 'bestiario-topo';
+            const nome = document.createElement('h3'); nome.textContent = criatura.nome || '';
+            const perigo = document.createElement('span');
+            perigo.className = 'bestiario-perigo ' + (criatura.classe || '');
+            perigo.textContent = criatura.perigo || 'Desconhecido';
+            topo.appendChild(nome); topo.appendChild(perigo);
+            const meta = document.createElement('div'); meta.className = 'bestiario-meta';
+            [['Arco', criatura.arco], ['Mundo', criatura.mundo]].forEach(par => {
+                if (!par[1]) return;
+                const chip = document.createElement('span'); chip.className = 'bestiario-chip';
+                chip.textContent = par[0] + ': ' + par[1]; meta.appendChild(chip);
+            });
+            const resumo = document.createElement('p'); resumo.className = 'bestiario-resumo';
+            resumo.textContent = criatura.resumo || '';
+            ficha.appendChild(topo); ficha.appendChild(meta); ficha.appendChild(resumo);
+            btn.addEventListener('click', () => {
+                const abrir = ficha.hidden;
+                ficha.hidden = !abrir;
+                card.classList.toggle('revelado', abrir);
+                btn.setAttribute('aria-expanded', String(abrir));
+                veu.textContent = abrir ? 'Toque para selar' : 'Toque para revelar';
+            });
+            card.appendChild(btn); card.appendChild(ficha);
+            trilho.appendChild(card);
         });
+        palco.appendChild(trilho);
+    }
 
-        const resumo = document.createElement('p');
-        resumo.className = 'bestiario-resumo';
-        resumo.textContent = criatura.resumo || '';
-
-        corpo.appendChild(topo);
-        corpo.appendChild(meta);
-        corpo.appendChild(resumo);
-
-        card.appendChild(img);
-        card.appendChild(corpo);
-        container.appendChild(card);
+    categorias.forEach(cat => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bestiario-bloco' + (cat.id === categoriaAtual ? ' ativo' : '') + (cat.selado ? ' selado' : '');
+        b.innerHTML = '';
+        const titulo = document.createElement('strong'); titulo.textContent = cat.nome;
+        const sub = document.createElement('span'); sub.textContent = cat.selado ? 'Selado · em breve' : 'Arraste e revele';
+        b.appendChild(titulo); b.appendChild(sub);
+        b.addEventListener('click', () => {
+            categoriaAtual = cat.id;
+            blocos.querySelectorAll('.bestiario-bloco').forEach(x => x.classList.remove('ativo'));
+            b.classList.add('ativo');
+            desenharPalco();
+        });
+        blocos.appendChild(b);
     });
+    container.appendChild(blocos);
+    container.appendChild(palco);
+    desenharPalco();
+}
+
+/* --------------------------------------------------------------------------
+   AMOSTRA DE LEITURA — Maré, Prefácio + Capítulo 1
+   Progresso salvo neste aparelho (localStorage). A integração com as
+   tabelas progresso/historico_leitura do Supabase fica para uma entrega
+   própria, para não arriscar login/favoritos nesta mudança.
+   -------------------------------------------------------------------------- */
+let amostraMontada = false;
+function abrirAmostraMare() {
+    const modal = document.getElementById('modal-amostra-mare');
+    const corpo = document.getElementById('amostra-corpo');
+    if (!modal || !corpo || typeof AMOSTRA_MARE === 'undefined') return;
+    if (!amostraMontada) {
+        AMOSTRA_MARE.forEach(item => {
+            let el;
+            if (item.t === 'h2') el = document.createElement('h2');
+            else if (item.t === 'h3') el = document.createElement('h3');
+            else if (item.t === 'hr') { el = document.createElement('p'); el.className = 'amostra-quebra'; }
+            else el = document.createElement('p');
+            el.textContent = item.x;
+            corpo.appendChild(el);
+        });
+        const fim = document.createElement('div');
+        fim.className = 'amostra-fim';
+        fim.innerHTML = '<strong>Fim da amostra.</strong><p>Maré — Livro 1 — Série Nexora. O resto ainda está selado.</p>';
+        corpo.appendChild(fim);
+        amostraMontada = true;
+        corpo.addEventListener('scroll', atualizarProgressoAmostra, { passive: true });
+    }
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    const salvo = parseFloat(localStorage.getItem('nexora_amostra_mare_progresso') || '0');
+    requestAnimationFrame(() => {
+        const max = corpo.scrollHeight - corpo.clientHeight;
+        corpo.scrollTop = max > 0 ? max * Math.min(Math.max(salvo, 0), 1) : 0;
+        atualizarProgressoAmostra();
+    });
+}
+function atualizarProgressoAmostra() {
+    const corpo = document.getElementById('amostra-corpo');
+    const barra = document.getElementById('amostra-progresso-fill');
+    const rotulo = document.getElementById('amostra-progresso-rotulo');
+    if (!corpo) return;
+    const max = corpo.scrollHeight - corpo.clientHeight;
+    const frac = max > 0 ? corpo.scrollTop / max : 0;
+    if (barra) barra.style.width = Math.round(frac * 100) + '%';
+    if (rotulo) rotulo.textContent = Math.round(frac * 100) + '% da amostra';
+    try { localStorage.setItem('nexora_amostra_mare_progresso', String(frac)); } catch (e) {}
+}
+function fecharAmostraMare() {
+    const modal = document.getElementById('modal-amostra-mare');
+    if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
 }
 
 async function renderizarFavoritos(containerId) {

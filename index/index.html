@@ -121,6 +121,18 @@
                 </div>
                 <div class="about-visual" onclick="switchPage('history')" role="button" aria-label="Ver personagens"></div>
             </section>
+            <section class="premissa-mare animate-in">
+                <span class="tag"><i data-lucide="waves" size="14"></i> Livro 1 — Série Nexora</span>
+                <h2>Maré</h2>
+                <p class="premissa-chamada">O que acontece quando alguém que existe desde o começo de tudo precisa aprender a ter um corpo?</p>
+                <p>Ela é a água em todos os universos. Ainda assim, é na areia de uma praia, com um grão enterrado no joelho e um peixe frito no estômago, que descobre a primeira coisa que importa: <strong>a matéria dói</strong>.</p>
+                <p>Na costa, ao lado de um velho pescador e de um cão, Maré aprende fome, raiva, perda e pertencimento. Depois vêm as lutas — muitas, porque é um mundo de heróis. Mas em Nexora poder não cai do céu: nasce de trauma, custa alguma coisa e dá medo de usar. As lutas são o barulho. O que importa é o que sobra depois que o barulho acaba.</p>
+                <p class="premissa-fecho">Quem ficou. Quem perdeu. Quem aprendeu a escolher ficar.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" onclick="abrirAmostraMare()"><i data-lucide="book-open" size="18"></i> Ler a amostra — Prefácio + Capítulo 1</button>
+                    <button class="btn-primary" onclick="switchPage('bestiario')"><i data-lucide="flame" size="18"></i> Entrar no Bestiário</button>
+                </div>
+            </section>
             <div class="home-grid-extra">
                 <div class="extra-block stats-block animate-in">
                     <i data-lucide="bar-chart-3" size="32" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
@@ -227,10 +239,11 @@
 
     <!-- Aba 1: Leituras -->
     <div id="tab-leitura" class="tab-content active">
-        <div class="empty-state">
-            <i data-lucide="book-open" size="48" style="color: var(--gold-accent); margin-bottom: 15px;"></i>
-            <h3>Nenhuma leitura em andamento</h3>
-            <p>Os livros e contos do universo Nexora ainda estão sendo escritos.</p>
+        <div class="amostra-card">
+            <span class="tag"><i data-lucide="waves" size="14"></i> Amostra gratuita</span>
+            <h3>Maré — Livro 1</h3>
+            <p>Prefácio + Capítulo 1, “A Navegação da Carne”. A entidade da água de todos os universos aprendendo, na areia de uma praia, que a matéria dói. Seu progresso fica salvo neste aparelho.</p>
+            <button class="btn-primary" onclick="abrirAmostraMare()"><i data-lucide="book-open" size="18"></i> Ler ou continuar a amostra</button>
         </div>
     </div>
 
@@ -391,8 +404,8 @@
                 <button class="btn-back" onclick="switchPage('home')" aria-label="Voltar"><i data-lucide="arrow-left"></i></button>
                 <h1 class="page-title">Bestiário</h1>
             </div>
-            <p class="page-lead">As criaturas do universo, em ficha rápida: de onde vem, em que arco vive e o tanto que ela pode custar.</p>
-            <div class="bestiario-grid" id="bestiario-container"></div>
+            <p class="page-lead">Primeiro, só a ilustração. Sem nome, sem explicação. Arraste para o lado, toque e revele o que o universo deixar ver.</p>
+            <div id="bestiario-container"></div>
         </div>
 
 <div id="page-privacy" class="page-section">
@@ -466,7 +479,8 @@
             <div class="modal-hero" style="background: linear-gradient(135deg, #1a1510, #0f0a05);"></div>
             <div class="modal-body">
                 <h2>Livros e Contos</h2>
-                <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-livros-text">As crônicas oficiais do universo Nexora ainda estão sendo escritas. Em breve, novas histórias serão reveladas.</p>
+                <p style="color: var(--text-secondary); margin-top: 15px;" id="modal-livros-text">Maré, o Livro 1 da Série Nexora, já pode ser provado: a entidade da água de todos os universos aprendendo a ter um corpo, a sentir dor e a escolher ficar. Leia o Prefácio e o Capítulo 1 na amostra gratuita.</p>
+                <div class="hero-buttons" style="margin-top:20px;"><button class="btn-primary" onclick="closeModalBtn('modal-livros'); abrirAmostraMare()"><i data-lucide="book-open" size="18"></i> Ler a amostra do Maré</button></div>
             </div>
         </div>
     </div>
@@ -705,8 +719,24 @@
     <p>© 2026 <strong>Nexora</strong>. Todos os direitos reservados. | <a onclick="switchPage('privacy')" style="color: var(--gold-accent); cursor: pointer; text-decoration: underline;">Política de Privacidade</a></p>
     </footer>
     
+    <!-- LEITOR DA AMOSTRA: Maré, Prefácio + Capítulo 1 -->
+    <div class="modal-overlay leitor-overlay" id="modal-amostra-mare" role="dialog" aria-modal="true" aria-label="Amostra de leitura do Maré">
+        <div class="leitor-shell">
+            <div class="leitor-topo">
+                <div>
+                    <strong>Maré — Livro 1</strong>
+                    <span id="amostra-progresso-rotulo">0% da amostra</span>
+                </div>
+                <button class="modal-close leitor-fechar" onclick="fecharAmostraMare()" aria-label="Fechar leitura"><i data-lucide="x"></i></button>
+            </div>
+            <div class="leitor-progresso"><div id="amostra-progresso-fill"></div></div>
+            <article class="leitor-corpo" id="amostra-corpo" tabindex="0"></article>
+        </div>
+    </div>
+
     <!-- Dados centralizados do universo (produtos, personagens, estatísticas) -->
     <script src="../js/dados.js"></script>
+    <script src="../js/amostra-mare.js"></script>
 
     <!-- Configuração e área de conta (Supabase) -->
     <script src="../js/config.js"></script>
