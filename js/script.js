@@ -323,14 +323,14 @@ function renderizarBestiario() {
             btn.setAttribute('aria-label', 'Revelar criatura');
             btn.setAttribute('aria-expanded', 'false');
             const img = document.createElement('img');
-            const imgUrl = urlImagemSegura(criatura.imagem);
+            const imgUrl = criatura.arte && typeof BESTIARIO_ARTE !== 'undefined' ? BESTIARIO_ARTE[criatura.arte] : urlImagemSegura(criatura.imagem);
             if (imgUrl) img.src = imgUrl;
             img.alt = '';
             img.loading = 'lazy';
             img.draggable = false;
             const veu = document.createElement('span');
             veu.className = 'bestiario-veu';
-            veu.textContent = 'Toque para revelar';
+            veu.textContent = criatura.selada ? 'Ainda selado' : 'Toque para revelar';
             btn.appendChild(img); btn.appendChild(veu);
             const ficha = document.createElement('div');
             ficha.className = 'bestiario-revelado';
@@ -339,7 +339,7 @@ function renderizarBestiario() {
             const nome = document.createElement('h3'); nome.textContent = criatura.nome || '';
             const perigo = document.createElement('span');
             perigo.className = 'bestiario-perigo ' + (criatura.classe || '');
-            perigo.textContent = criatura.perigo || 'Desconhecido';
+            perigo.textContent = criatura.perigo || ''; perigo.hidden = !criatura.perigo;
             topo.appendChild(nome); topo.appendChild(perigo);
             const meta = document.createElement('div'); meta.className = 'bestiario-meta';
             [['Arco', criatura.arco], ['Mundo', criatura.mundo]].forEach(par => {
@@ -350,7 +350,7 @@ function renderizarBestiario() {
             const resumo = document.createElement('p'); resumo.className = 'bestiario-resumo';
             resumo.textContent = criatura.resumo || '';
             ficha.appendChild(topo); ficha.appendChild(meta); ficha.appendChild(resumo);
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', () => { if (criatura.selada) return;
                 const abrir = ficha.hidden;
                 ficha.hidden = !abrir;
                 card.classList.toggle('revelado', abrir);

@@ -101,27 +101,10 @@ const DADOS = {
         { id: "anjos", nome: "Anjos", selado: true }
     ],
     bestiario: [
-        {
-            id: "mare",
-            categoria: "entidades",
-            nome: "Maré",
-            imagem: "../mare-43.webp",
-            resumo: "A entidade primordial, personificação da água nos infinitos universos.",
-            arco: "Origem",
-            mundo: "Todos os universos",
-            perigo: "Absoluto",
-            classe: "critico"
-        },
-        {
-            id: "ananke",
-            categoria: "entidades",
-            nome: "Ananke",
-            imagem: "../ananke-43.webp",
-            resumo: "A personificação da realidade, tecendo os fios do destino.",
-            arco: "Origem",
-            mundo: "Todos os universos",
-            perigo: "Alto",
-            classe: "alto"
-        }
+        { id: "mare", categoria: "entidades", nome: "Maré", arte: "mare", resumo: "Entidade da água. Não é simplesmente uma pessoa que controla água.", arco: "Origem", mundo: "Todos os universos", perigo: "Absoluto", classe: "critico" },
+        { id: "vida", categoria: "entidades", nome: "Vida", arte: "vida", resumo: "Entidade da vida. Irmã mais velha de Maré." },
+        { id: "ananke", categoria: "entidades", nome: "Ananke", imagem: "../ananke-43.webp", resumo: "Entidade da lei e do equilíbrio. Sua Palavra tem caráter de lei.", arco: "Origem", mundo: "Todos os universos", perigo: "Alto", classe: "alto" },
+        { id: "selada-1", categoria: "entidades", arte: "fysi", selada: true },
+        { id: "selada-2", categoria: "entidades", arte: "cosmo", selada: true }
     ]
 };
