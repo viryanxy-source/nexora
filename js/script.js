@@ -416,7 +416,7 @@ function abrirAmostraMare() {
         });
         const fim = document.createElement('div');
         fim.className = 'amostra-fim';
-        fim.innerHTML = '<strong>Fim da amostra.</strong><p>Maré — Livro 1 — Série Nexora. O resto ainda está selado.</p>';
+        fim.innerHTML = '<strong>Fim da amostra.</strong><p>Deluxe and Water — Livro 1 — Série Nexora. O resto ainda está selado.</p>';
         corpo.appendChild(fim);
         amostraMontada = true;
         corpo.addEventListener('scroll', atualizarProgressoAmostra, { passive: true });
