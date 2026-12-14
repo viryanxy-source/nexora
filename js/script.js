@@ -74,7 +74,7 @@
                     
                     const imgBox = document.createElement('div');
                     imgBox.className = 'char-img';
-                    const imgUrl = urlImagemSegura(char.imagem);
+                    const imgUrl = imagemPersonagem(char);
                     if (imgUrl) imgBox.style.backgroundImage = `url("${imgUrl}")`;
 
                     const nomeEl = document.createElement('h3');
@@ -112,7 +112,7 @@
         // Função para abrir o novo modal de personagem (Estilo Pôster)
 function abrirModalPersonagem(char) {
     // 1. Preenche a Imagem de fundo
-    document.getElementById('modal-char-img').style.backgroundImage = `url('${char.imagem}')`;
+    document.getElementById('modal-char-img').style.backgroundImage = `url("${imagemPersonagem(char)}")`;
     
     // 2. Preenche os Textos
     document.getElementById('modal-char-nome').textContent = char.nome;
@@ -271,6 +271,15 @@ async function toggleFavModal() {
    -------------------------------------------------------------------------- */
 
 /* Aceita somente caminhos de imagem do catalogo ou URLs https de CDN. */
+/* Ilustração principal embutida (BESTIARIO_ARTE) quando o personagem tem
+   arte própria; senão, o caminho de imagem do catálogo. */
+function imagemPersonagem(char) {
+    if (char && char.arte && typeof BESTIARIO_ARTE !== 'undefined' && BESTIARIO_ARTE[char.arte]) {
+        return BESTIARIO_ARTE[char.arte];
+    }
+    return urlImagemSegura(char && char.imagem);
+}
+
 function urlImagemSegura(valor) {
     const s = String(valor || '').trim();
     if (!s) return '';

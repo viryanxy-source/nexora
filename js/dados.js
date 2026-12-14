@@ -79,6 +79,7 @@ const DADOS = {
             id: "mare",
             nome: "Maré",
             descricao: "A entidade primordial, personificação da água nos infinitos universos.",
+            arte: "mare",
             imagem: "../mare-43.webp"
         },
         {
