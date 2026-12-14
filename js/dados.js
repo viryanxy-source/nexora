@@ -105,6 +105,7 @@ const DADOS = {
         { id: "vida", categoria: "entidades", nome: "Vida", arte: "vida", resumo: "Entidade da vida. Irmã mais velha de Maré." },
         { id: "ananke", categoria: "entidades", nome: "Ananke", imagem: "../ananke-43.webp", resumo: "Entidade da lei e do equilíbrio. Sua Palavra tem caráter de lei.", arco: "Origem", mundo: "Todos os universos", perigo: "Alto", classe: "alto" },
         { id: "fysi", categoria: "entidades", nome: "Fysi", arte: "fysi", resumo: "Deusa da natureza em Nexora. Segue ordens e obedece às entidades cegamente: se dizem 'Mata, pega, vai', ela vai." },
+        { id: "fysi-2d", categoria: "entidades", nome: "Fysi", arte: "fysi-2d", resumo: "Deusa da natureza em Nexora. Segue ordens e obedece às entidades cegamente: se dizem 'Mata, pega, vai', ela vai." },
         { id: "yin-yang", categoria: "entidades", nome: "Yin-Yang", arte: "yin-yang", resumo: "Entidade ligada a Vazio e Ananke. Sua função e sua vontade ainda não foram definidas." },
         { id: "selada-2", categoria: "entidades", arte: "selada-2", selada: true }
     ]
